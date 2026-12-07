@@ -767,6 +767,7 @@
   const PLEDGE_INACTIVITY_DAYS = 7;    // a full week with no confirmed work
   const PROBATION_DAYS = 30;           // first month: one week's hours unlock full access
   const PLEDGE_REVIEWER_COUNT = 3;     // impartial active members approve a re-pledge
+  const ACTIVE_WORKING_MEMBER_ENFORCEMENT = 20; // probation/inactivity rules start after this many active working members are in the group
 
   // Membership years start at the exact moment of the northern vernal
   // equinox, not on January 1. Times are published UTC instants, rounded to
@@ -2618,6 +2619,37 @@
     return !Number.isNaN(signedAt) && Date.now() - signedAt >= (PROBATION_DAYS * DAY_MS);
   }
 
+  function countActiveWorkingMembersForEnforcement() {
+    const selfId = state.pledge && state.pledge.memberId ? cleanString(state.pledge.memberId, 100) : '';
+    const groups = (Array.isArray(state.groups) ? state.groups : [])
+      .filter((group) => group && !group.left && Array.isArray(group.members)
+        && group.members.some((member) => member && cleanString(member.memberId, 100) === selfId));
+    if (!groups.length) return 0;
+    const ids = new Set();
+    groups.forEach((group) => {
+      (Array.isArray(group.members) ? group.members : []).forEach((member) => {
+        const id = cleanString(member && member.memberId, 100);
+        if (!id || !isGroupWorker(member)) return;
+        const info = resolveGroupMemberInfo(member) || member || {};
+        const standing = cleanString(info.standing || member.standing || '', 30).toLowerCase();
+        if (['frozen', 'observer', 'review_pending', 'inactive', 'observe_only', 'limited', 'exiled'].includes(standing)) return;
+        ids.add(id);
+      });
+    });
+    if (selfId && !ids.has(selfId) && isMember() && state.pledge) {
+      const standing = cleanString(state.pledge.status, 30).toLowerCase();
+      const track = cleanString(state.track || state.pledge.trackBeforeFreeze, 30).toLowerCase();
+      const blockedTrack = ['care', 'observer', 'apprentice', 'student', 'limited', 'exiled', 'inactive', 'observe_only'].includes(track);
+      const blockedStanding = ['frozen', 'observer', 'review_pending', 'inactive', 'observe_only', 'limited', 'exiled'].includes(standing);
+      if (!blockedTrack && !blockedStanding) ids.add(selfId);
+    }
+    return ids.size;
+  }
+
+  function pledgeEnforcementReady() {
+    return countActiveWorkingMembersForEnforcement() >= ACTIVE_WORKING_MEMBER_ENFORCEMENT;
+  }
+
   function getPledgeReviews() {
     if (!Array.isArray(state.pledgeReviews)) state.pledgeReviews = [];
     return state.pledgeReviews;
@@ -2676,6 +2708,8 @@
   // tools. After full access, the pledge is checked for inactivity, not at a
   // calendar month boundary: a full week with no confirmed work, while the
   // monthly pledge is still short, freezes the pledge.
+  // These probation/inactivity rules only take effect after there are 20 active
+  // working members in the member's group.
   function syncPledgeStanding() {
     const pledge = state.pledge;
     if (!isMember() || !pledge) return false;
@@ -2706,7 +2740,24 @@
       changed = true;
     }
 
-    if (pledge.status === 'probation') {
+    const enforcementReady = pledge.monthlyHours !== 'care' && pledgeEnforcementReady();
+
+    // Before the group has 20 active working members, do not apply probation or
+    // inactivity freezes. Restore auto-frozen/auto-observer pledges so members
+    // are not stuck inactive during the early beta.
+    if (!enforcementReady && pledge.monthlyHours !== 'care') {
+      if (pledge.status === 'probation' || pledge.status === 'frozen' || pledge.status === 'observer' || pledge.status === 'review_pending') {
+        const restoreTrack = cleanString(pledge.trackBeforeFreeze, 30) || cleanString(state.track, 30) || 'contributor';
+        pledge.status = 'active';
+        pledge.reviewRequired = false;
+        clearFrozenFields(pledge);
+        pledge.observerAt = '';
+        pledge.pledgeReviewId = '';
+        pledge.trackBeforeFreeze = '';
+        state.track = restoreTrack === 'observer' ? 'contributor' : restoreTrack;
+        changed = true;
+      }
+    } else if (pledge.status === 'probation') {
       const weekly = pledgeWeekRequirement(pledge);
       const earned = hoursSince(pledge.memberId, pledge.signedAt);
       if (weekly > 0 && earned >= weekly) {
@@ -7720,11 +7771,11 @@
       if (pledge.status === 'probation') {
         const weekly = pledgeWeekRequirement(pledge);
         const earned = hoursSince(pledge.memberId, pledge.signedAt);
-        standingText = `First month: ${earned} of ${weekly} first-week hours confirmed. You can offer labor now; other member tools unlock at ${weekly} hour${weekly === 1 ? '' : 's'}. A pledge does not freeze during probation.`;
+        standingText = `First month: ${earned} of ${weekly} first-week hours confirmed. You can offer labor now; other member tools unlock at ${weekly} hour${weekly === 1 ? '' : 's'}. Probation and inactivity rules start after ${ACTIVE_WORKING_MEMBER_ENFORCEMENT} active working members are in the group.`;
       } else if (pledge.status === 'frozen') {
         const madeUp = hoursSince(pledge.memberId, pledge.frozenAt);
         const deficit = cleanHours(pledge.pledgeDeficitHours);
-        standingText = `Frozen after ${PLEDGE_INACTIVITY_DAYS} days without confirmed work. You confirmed ${madeUp} of ${deficit} missed hour${deficit === 1 ? '' : 's'} since the freeze. Only offering labor is available until the pledged hours are completed, or for ${PLEDGE_FREEZE_DAYS} days before Observer status.`;
+        standingText = `Frozen after ${PLEDGE_INACTIVITY_DAYS} days without confirmed work. You confirmed ${madeUp} of ${deficit} missed hour${deficit === 1 ? '' : 's'} since the freeze. Only offering labor is available until the pledged hours are completed, or for ${PLEDGE_FREEZE_DAYS} days before Observer status. This rule applies only after ${ACTIVE_WORKING_MEMBER_ENFORCEMENT} active working members are in the group.`;
       } else if (pledge.status === 'observer') {
         standingText = 'Observer after 30 days frozen. You can read and explore, but member tools stay paused until three active members approve your re-pledge.';
       } else if (pledge.status === 'review_pending') {
@@ -7744,7 +7795,9 @@
           standingText += ' Full access can be confirmed locally with disability proof; no diagnosis or document is stored.';
         }
       } else {
-        standingText = `Active. Your ${pledgeHourRequirement(pledge)}-hour monthly pledge freezes only after ${PLEDGE_INACTIVITY_DAYS} full days without confirmed work while this month’s hours are still short.`;
+        standingText = pledgeEnforcementReady()
+          ? `Active. Your ${pledgeHourRequirement(pledge)}-hour monthly pledge freezes only after ${PLEDGE_INACTIVITY_DAYS} full days without confirmed work while this month’s hours are still short.`
+          : `Active. Probation and inactivity rules start after ${ACTIVE_WORKING_MEMBER_ENFORCEMENT} active working members are in the group.`;
       }
       standing.appendChild(createEl('p', 'account-note', standingText));
       if (pledge.monthlyHours === 'care' && isSeniorMember(pledge) && pledge.hasOutsideJob) {
@@ -13392,7 +13445,7 @@
     if (!reviews.length) return '';
 
     let html = `<div class="account-block"><h4>Re-pledge reviews</h4>
-      <p class="account-note">After a pledge stays frozen for ${PLEDGE_FREEZE_DAYS} days, the member becomes an Observer. Three impartial active members review the re-pledge; observers, care circle members, apprentices, and the applicant cannot serve. Votes are anonymous on this device.</p>
+      <p class="account-note">After a group has ${ACTIVE_WORKING_MEMBER_ENFORCEMENT} active working members, a pledge frozen for ${PLEDGE_FREEZE_DAYS} days becomes Observer. Three impartial active members review the re-pledge; observers, care circle members, apprentices, and the applicant cannot serve. Votes are anonymous on this device.</p>
       <ul class="case-list">`;
 
     reviews.forEach((review) => {
@@ -14186,7 +14239,7 @@
           },
           note,
           signedAt: new Date().toISOString(),
-          status: monthlyHours === 'care' ? 'active' : 'probation',
+          status: monthlyHours === 'care' ? 'active' : (pledgeEnforcementReady() ? 'probation' : 'active'),
           firstMonthChecked: monthlyHours === 'care',
           probationCompletedAt: '',
           careCircleAppliedAt: '',
@@ -14264,7 +14317,9 @@
         }
         const welcomeNote = state.pledge.monthlyHours === 'care'
           ? `${getCareAccessLabel(state.pledge)}. There is no monthly labor obligation; you can still offer labor or take an active role.`
-          : 'Your first month is probationary. Confirm one week of pledged hours to unlock member tools; you can offer labor now.';
+          : (pledgeEnforcementReady()
+            ? 'Your first month is probationary. Confirm one week of pledged hours to unlock member tools; you can offer labor now.'
+            : 'Probation and inactivity rules start after 20 active working members are in the group.');
         announce(`Welcome, ${name}. Your username ${username} is set up. ${welcomeNote}`);
         showToast('Pledge signed locally. Check your standing on the dashboard.', false);
       });

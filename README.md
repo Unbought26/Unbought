@@ -298,16 +298,19 @@ same 4-hour minimum and Care Circle exception. The pledge is a stated intention
 and never becomes logged hours by itself; only mutual confirmation or a
 three-member hour review logs hours.
 
-The first month is probationary. Confirming one week of the monthly pledge
+After a group has 20 active working members, probation and inactivity rules
+apply. The first month is probationary. Confirming one week of the monthly pledge
 unlocks normal member tools, and a pledge does not freeze during probation. After
 that, a pledge freezes only after a full week with no confirmed work while this
-month's hours are still short; confirmed work resets that week. Once frozen, only offering labor stays
-available until the pledged hours are completed; hours logged after the freeze
-count toward that deficit. If the pledge stays frozen for more than 30 days, the
-member becomes an Observer. A re-pledge is accepted only after three impartial
-active members approve it: Observers, Care Circle members, apprentices, students,
-frozen members, and the applicant cannot serve on that review. Care Circle members
-with no labor obligation are exempt from freezing.
+month's hours are still short; confirmed work resets that week. Once frozen, only
+offering labor stays available until the pledged hours are completed; hours
+logged after the freeze count toward that deficit. If the pledge stays frozen
+for more than 30 days, the member becomes an Observer. A re-pledge is accepted
+only after three impartial active members approve it: Observers, Care Circle
+members, apprentices, students, frozen members, and the applicant cannot serve on
+that review. Before a group reaches 20 active working members, these probation
+and inactivity freezes do not apply. Care Circle members with no labor
+obligation are exempt from freezing.
 
 The Care Circle is offered when someone cannot keep a labor pledge. Basic
 Necessities are the base; full access can be confirmed locally; no proof detail,
