@@ -852,9 +852,8 @@
     groupMembers: 150
   });
 
-  // Admin duty is shared by seven staggered seats. Seat 1 changes every week,
-  // seat 2 every two weeks, and so on, so a group with seven or more members
-  // always has seven admins with overlapping terms.
+  // Admin duty is shared by rotating 1-week seats. Each admin serves for 1 week,
+  // and seats cycle through working members until everyone has served before repeating.
   const GROUP_ADMIN_SEATS = 7;
   const WEEK_MS = 7 * DAY_MS;
 
@@ -2118,7 +2117,7 @@
     const rotation = groupAdminRotation(group);
     openReportDialog({
       area: 'Group admin review',
-      detail: `${groupDisplayLabel(group)} · ${rotation.seats.length} staggered admin seats`,
+      detail: `${groupDisplayLabel(group)} · ${rotation.seats.length} admin seat${rotation.seats.length === 1 ? '' : 's'} (1-week term)`,
       name: member.name,
       memberId,
       sourceId: group.id,
@@ -7763,7 +7762,7 @@
 
           <section class="dialog-section">
             <h3>Group admins</h3>
-            <p>Groups have no bosses. Admin duty is shared by workers. Seven admin seats rotate on staggered terms: seat 1 changes every week, seat 2 every two weeks, and so on up to seat 7. Only workers can hold a seat or be added as a standing admin.</p>
+            <p>Groups have no bosses. Admin duty is shared by workers. Admin seats last 1 week. Admins cycle out each week until every working member in the group has served, then the cycle repeats. Only workers can hold a seat or be added as a standing admin.</p>
             <p>Before using admin tools, an admin must read the Unbought Community Guidelines and the group’s guidelines and accept. If they decline or miss the deadline, a backup is chosen. Active admins can help keep the group organized and safe: update group guidelines, run guideline votes, manage group settings, add a standing admin, and handle group moderation tasks. Reports still need evidence and impartial review; an admin is not a judge.</p>
           </section>
 
@@ -7861,7 +7860,7 @@
               <li>Handle reports carefully. Reports need evidence and impartial member review. Do not punish someone on a rumor, a hunch, or personal conflict.</li>
               <li>Protect privacy. Do not share someone’s private details, report text, or evidence outside the proper review process.</li>
               <li>Step back when you are conflicted. If a case involves you or someone close to you, do not act as the decider.</li>
-              <li>Be ready to hand the role on. Admin seats rotate on staggered cycles so responsibility is shared.</li>
+              <li>Be ready to hand the role on. Admin seats last 1 week and cycle through all working members until everyone has served, then repeat.</li>
             </ul>
           </section>
 
@@ -9674,7 +9673,7 @@
       </div>
       <div class="resume-section">
         <h3>Admins</h3>
-        <p class="contribution-meta">Seven admin seats rotate each week for workers. Seat 1 changes every week, seat 2 every two weeks, and so on, so the group has staggered admin terms. Only workers can hold a seat or be added as a standing admin. A seat stays pending until its admin reads both guidelines and accepts by 6pm the day before the term; a decline or missed deadline hands the seat to a backup.</p>
+        <p class="contribution-meta">Admin seats last 1 week for workers. Admins cycle out each week until every working member in the group has served, then the cycle repeats. Only workers can hold a seat or be added as a standing admin. A seat stays pending until its admin reads both guidelines and accepts by 6pm the day before the term; a decline or missed deadline hands the seat to a backup.</p>
         ${rotation.seats.length ? `<ul class="profile-post-list admin-seat-list">${rotation.seats.map((seat) => {
           const seatRecord = currentGroupAdminRecord(group, seat.seat);
           const seatStatus = seatRecord && seatRecord.status === 'accepted' ? 'Active' : 'Reading pending';
@@ -9683,7 +9682,7 @@
             ${memberNameLink(seat.member.name, seat.member.memberId)}
             ${seat.member.memberId === selfId ? '<span class="badge badge--soft">You</span>' : ''}
             <span class="badge badge--soft">${seatStatus}</span>
-            <span class="contribution-meta">Rotates every ${seat.cycleWeeks} week${seat.cycleWeeks === 1 ? '' : 's'}</span>
+            <span class="contribution-meta">1-week term</span>
           </li>`;
         }).join('')}</ul>` : '<p class="account-note">No admin seats are recorded until members are added to this group.</p>'}
         ${(() => {
@@ -9795,7 +9794,7 @@
         <dl class="resume-metrics">
           <div><dt>Type</dt><dd>${e(groupKindLabel(group))}</dd></div>
           <div><dt>People</dt><dd>${members.length}/${SOCIAL_LIMITS.groupMembers}</dd></div>
-          <div><dt>Admin seats</dt><dd>${rotation.seats.length}/${GROUP_ADMIN_SEATS} · staggered weekly</dd></div>
+          <div><dt>Admin seats</dt><dd>${rotation.seats.length}/${GROUP_ADMIN_SEATS} · 1-week terms, cycling through all workers</dd></div>
           ${location ? `<div><dt>Location</dt><dd>${e(location)}</dd></div>` : ''}
           ${SITE_PHASE >= 2 && business.enabled ? `<div><dt>Business</dt><dd>${e(business.brandName || groupDisplayLabel(group))} · ${e(groupBrandLabel(settings))}</dd></div>` : ''}
           <div><dt>Added</dt><dd>${e(formatDate(group.createdAt) || 'Not recorded')}</dd></div>
@@ -10576,12 +10575,12 @@
   }
 
   function notificationTarget(item) {
-    const tab = cleanString(item && item.tab, 30);
-    if (tab) return { tab, href: `dashboard.html#${encodeURIComponent(tab)}` };
-    if (item && (item.type === 'groupPost' || item.type === 'groupComment')) {
+    if (item && (item.type === 'groupPost' || item.type === 'groupComment' || item.type === 'groupAdmin' || item.type === 'groupGuidelines')) {
       const groupId = cleanString(item.sourceId, 100);
       if (groupId) return { tab: '', href: groupProfileUrl(groupId) };
     }
+    const tab = cleanString(item && item.tab, 30);
+    if (tab) return { tab, href: `dashboard.html#${encodeURIComponent(tab)}` };
     if (item && item.type === 'comment') {
       const sourceId = cleanString(item.sourceId, 100);
       const listing = getAllListings().find((entry) => entry && cleanThreadComments(getListingComments(entry))
@@ -10915,8 +10914,8 @@
     return Boolean(id && isGroupWorker({ memberId: id }));
   }
 
-  // The seven seats change on different cycles (1–7 weeks), so admin duty is
-  // staggered instead of all changing on the same Monday.
+  // Admin duty lasts 1 week. Seats rotate through all working members so each
+  // worker serves before the cycle repeats.
   function groupWeekStart(value) {
     const date = value instanceof Date ? value : new Date();
     const monday = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
@@ -10934,18 +10933,19 @@
     for (let index = 0; index < groupId.length; index += 1) {
       hash = ((hash * 31) + groupId.charCodeAt(index)) | 0;
     }
+    const seatCount = Math.min(GROUP_ADMIN_SEATS, members.length);
+    const offset = members.length ? ((weekNumber * seatCount) + Math.abs(hash)) % members.length : 0;
     const seats = [];
     const used = new Set();
-    for (let seat = 0; seat < Math.min(GROUP_ADMIN_SEATS, members.length); seat += 1) {
-      const cycleWeeks = seat + 1;
-      let index = Math.abs(Math.floor(weekNumber / cycleWeeks) + hash + seat) % members.length;
+    for (let seat = 0; seat < seatCount; seat += 1) {
+      let index = (offset + seat) % members.length;
       let attempts = 0;
       while (used.has(index) && attempts < members.length) {
         index = (index + 1) % members.length;
         attempts += 1;
       }
       used.add(index);
-      seats.push({ seat: seat + 1, member: members[index], cycleWeeks });
+      seats.push({ seat: seat + 1, member: members[index], cycleWeeks: 1 });
     }
     return {
       weekStart: new Date(start).toISOString(),
@@ -11816,7 +11816,7 @@
     panel.innerHTML = `<section class="account-card">
       <p class="eyebrow">Social circles</p>
       <h3>Friends &amp; groups</h3>
-      <p class="account-note">Your town group is added automatically as the main group. When it reaches the local limit, another Stroudsburg group opens with a Roman numeral; neighbors may choose Group I, II, III, XI, and so on. A numbered group has no seed status, and the first member of a new group is not a seed member. Every other group is a social or support circle. Seven admin seats rotate each week for workers only, staggered across one- to seven-week cycles. A notified admin must read both guidelines and accept by 6pm the day before the term, or a backup is chosen. This prototype has one local account, so friends, groups, and chat audiences are saved only on this device; no invitations or messages are sent, and each group stays capped at ${SOCIAL_LIMITS.groupMembers} people.</p>
+      <p class="account-note">Your town group is added automatically as the main group. When it reaches the local limit, another Stroudsburg group opens with a Roman numeral; neighbors may choose Group I, II, III, XI, and so on. A numbered group has no seed status, and the first member of a new group is not a seed member. Every other group is a social or support circle. Admin seats last 1 week for workers only and cycle out until every working member in the group has served, then repeat. A notified admin must read both guidelines and accept by 6pm the day before the term, or a backup is chosen. This prototype has one local account, so friends, groups, and chat audiences are saved only on this device; no invitations or messages are sent, and each group stays capped at ${SOCIAL_LIMITS.groupMembers} people.</p>
       <div class="social-grid">
         <div class="account-block">
           <h4>Friends (${friends.length}/${SOCIAL_LIMITS.friends})</h4>

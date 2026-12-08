@@ -613,19 +613,21 @@ group moves the member out of the previous town group. Town group profiles show 
 location below the title with city/state and ZIP.
 
 These are the local group admin seats, separate from Supabase's rotating
-web-developer admins. Seven local seats rotate each week for workers only, on
-staggered one-to-seven-week cycles. Worker eligibility uses track, profession, skills, or confirmed exchanges;
-Care Circle, Observer, and Apprentice members cannot hold a seat or be added as a
-standing admin. When notified of a seat, the member must read the Unbought
-Community Guidelines and that group’s guidelines, then accept by 6pm local time
-the day before the term starts. Until then the seat stays pending and no admin
-tools are available. Declining or missing the deadline chooses a backup admin from
-the other eligible workers. Group admins are responsible for upholding the
-Unbought Community Guidelines and maintaining their group’s guidelines. Active
-admins can add another admin, cancel a group, delete group chat posts and replies,
-require an impartial review, change that group’s community guidelines, and run a
-guideline vote. A member can leave a non-town group when another active admin
-exists. The town group cannot be left; only an active admin can cancel a group.
+web-developer admins. Local admin seats last 1 week for workers only. Admins
+cycle out each week until every working member in the group has served, then the
+cycle repeats. Worker eligibility uses track, profession, skills, or confirmed
+exchanges; Care Circle, Observer, and Apprentice members cannot hold a seat or be
+added as a standing admin. When notified of a seat, the member must read the
+Unbought Community Guidelines and that group’s guidelines, then accept by 6pm
+local time the day before the term starts. Until then the seat stays pending and
+no admin tools are available. Declining or missing the deadline chooses a backup
+admin from the other eligible workers. Group admins are responsible for
+upholding the Unbought Community Guidelines and maintaining their group’s
+guidelines. Active admins can add another admin, cancel a group, delete group
+chat posts and replies, require an impartial review, change that group’s
+community guidelines, and run a guideline vote. A member can leave a non-town
+group when another active admin exists. The town group cannot be left; only an
+active admin can cancel a group.
 Guideline votes open a group chat post where replies beginning Agree or
 Disagree are tallied, and an admin records Agreed, Not agreed, or More discussion
 needed with an optional note.
