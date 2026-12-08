@@ -7716,6 +7716,183 @@
   }
 
   /* ------------------------------------------------------------------------
+     Member guide modal
+     ------------------------------------------------------------------------ */
+  let memberGuideDialog = null;
+
+  function buildMemberGuideDialog() {
+    if (memberGuideDialog && memberGuideDialog.isConnected) return memberGuideDialog;
+    const existing = document.getElementById('member-guide-dialog');
+    if (existing) {
+      memberGuideDialog = existing;
+      return memberGuideDialog;
+    }
+    const dialog = document.createElement('dialog');
+    dialog.className = 'dialog dialog--wide dialog--member-guide';
+    dialog.id = 'member-guide-dialog';
+    dialog.setAttribute('aria-labelledby', 'member-guide-title');
+    dialog.innerHTML = `
+      <div class="dialog-shell">
+        <div class="dialog-top">
+          <h2 id="member-guide-title">How to use Unbought</h2>
+          <button class="icon-button" type="button" data-dialog-close aria-label="Close the member guide">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+          </button>
+        </div>
+        <div class="dialog-content">
+          <p class="dialog-lead">This is a plain guide to what you can do right now. Unbought is a no-hierarchy commons: people decide together, and no one is a boss over other members.</p>
+
+          <section class="dialog-section">
+            <h3>Navigate the Commons</h3>
+            <p>Use the Dashboard menu to move around. <strong>The Commons</strong> is your home base: shortcuts, your posts, and community chat. <strong>Free Labor</strong> is for skills and time. <strong>Free Stuff</strong> is for goods. <strong>Groups</strong> is for your local group, group chat, and group decisions. <strong>Profile</strong> shows what others can see. <strong>Settings</strong> holds your local account and sync choices.</p>
+          </section>
+
+          <section class="dialog-section">
+            <h3>Post labor and free stuff</h3>
+            <p>Sign in and accept the safety standards first. Then go to <a href="freelabor.html#post-trigger">Free Labor</a> to offer a skill or service, or <a href="freestuff.html#post-trigger">Free Stuff</a> to offer goods.</p>
+            <p><strong>Public:</strong> Free Labor and Free Stuff listings appear in the public directories. When Supabase is connected, listing details are shared through the public bridge. Photos, messages, report text, and private details stay local to this browser.</p>
+            <p><strong>Unbought community:</strong> Use Dashboard → The Commons → Community chat to start a channel or thread for the wider Unbought community. Shared community posts go through the public bridge when connected.</p>
+            <p><strong>Your group:</strong> Use the Group page for group chat and group decisions. Group posts stay in that group space. If something is only for your group, post it in the group chat instead of a public listing.</p>
+          </section>
+
+          <section class="dialog-section">
+            <h3>Community guidelines and reporting</h3>
+            <p>Read the <a href="guidelines.html">Community Guidelines</a> before you post, request, or join a group. They cover consent, honest scope, safety, care, and how concerns are handled.</p>
+            <p>To report someone, use the report button on a post, message, or profile where it appears. Choose the reason, add plain details, and include evidence only if you have it. Report text and evidence stay local in this prototype. If private sync is on, only the reported member’s local ID and an open/settled status may be sent. If there is criminal danger, contact local emergency services first.</p>
+          </section>
+
+          <section class="dialog-section">
+            <h3>Group admins</h3>
+            <p>Groups have no bosses. Admin duty is shared by workers. Seven admin seats rotate on staggered terms: seat 1 changes every week, seat 2 every two weeks, and so on up to seat 7. Only workers can hold a seat or be added as a standing admin.</p>
+            <p>Before using admin tools, an admin must read the Unbought Community Guidelines and the group’s guidelines and accept. If they decline or miss the deadline, a backup is chosen. Active admins can help keep the group organized and safe: update group guidelines, run guideline votes, manage group settings, add a standing admin, and handle group moderation tasks. Reports still need evidence and impartial review; an admin is not a judge.</p>
+          </section>
+
+          <section class="dialog-section">
+            <h3>Switch groups and alliances</h3>
+            <p>You can leave a group when another active admin is recorded, and you can join another group that has room. Group membership is local in this prototype.</p>
+            <p>Alliances are voluntary links between groups in the Unbought network. Groups decide whether to accept an alliance. Working members can vote on alliance terms and guidelines. Group admins can record allied group IDs in group settings. Alliances help groups share skills, coordinate work, and support each other without creating a hierarchy.</p>
+          </section>
+
+          <section class="dialog-section">
+            <h3>Build industries and future housing</h3>
+            <p>Groups can use alliances to plan real work: food, repairs, care, teaching, building, tech, and other local industries made by and for members. The goal is to turn shared labor and trust into stable production that can support members over time, including future housing for Unbought members.</p>
+            <p>Housing and funding are not active in this beta. When groups are ready, those plans belong on <a href="future.html">What’s to Come</a> and only move forward with clear consent, legal groundwork, and community decisions.</p>
+          </section>
+
+          <div class="dialog-actions">
+            <button class="button button--ghost" type="button" data-dialog-close>Close</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(dialog);
+    dialog.querySelectorAll('[data-dialog-close]').forEach((button) => {
+      button.addEventListener('click', () => closeDialog(dialog));
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeDialog(dialog);
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      closeDialog(dialog);
+    });
+    memberGuideDialog = dialog;
+    return dialog;
+  }
+
+  function openMemberGuideDialog() {
+    const dialog = buildMemberGuideDialog();
+    openDialog(dialog);
+  }
+
+  function initMemberGuide() {
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-open-member-guide]');
+      if (!trigger) return;
+      event.preventDefault();
+      openMemberGuideDialog();
+    });
+
+    const onDashboard = document.body.classList.contains('page-dashboard')
+      || document.body.classList.contains('dashboard-page')
+      || Boolean(document.querySelector('[data-open-member-guide]'));
+    const pendingLoginGuide = sessionStorage.getItem('unbought:show-member-guide') === '1';
+    if (pendingLoginGuide) sessionStorage.removeItem('unbought:show-member-guide');
+    if (onDashboard && isSignedIn() && isMember() && !state.memberGuideSeen) {
+      state.memberGuideSeen = new Date().toISOString();
+      saveState();
+      window.setTimeout(() => openMemberGuideDialog(), 150);
+    }
+  }
+
+  let adminCongratsDialog = null;
+
+  function openAdminCongratsDialog(group, seat) {
+    const groupName = group ? groupDisplayLabel(group) : 'your group';
+    const seatLabel = seat ? `Seat ${seat}` : 'an admin seat';
+    if (adminCongratsDialog && adminCongratsDialog.isConnected) adminCongratsDialog.remove();
+    const dialog = document.createElement('dialog');
+    dialog.className = 'dialog dialog--wide';
+    dialog.id = 'admin-congrats-dialog';
+    dialog.setAttribute('aria-labelledby', 'admin-congrats-title');
+    dialog.innerHTML = `
+      <div class="dialog-shell">
+        <div class="dialog-top">
+          <h2 id="admin-congrats-title">Congratulations — you’ve been selected as a group admin</h2>
+          <button class="icon-button" type="button" data-dialog-close aria-label="Close admin instructions">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
+          </button>
+        </div>
+        <div class="dialog-content">
+          <p class="dialog-lead">You were selected for ${e(seatLabel)} in ${e(groupName)}. Thank you for stepping up. This is a responsibility, not a rank.</p>
+
+          <section class="dialog-section">
+            <h3>What this role means</h3>
+            <p><strong>You are not the authority.</strong> Unbought has no bosses. The group makes decisions together, and the group votes on changes. Your job is to carry out what the group agrees to, keep things organized, and help the process stay fair and clear.</p>
+            <p>When you feel pressure to decide for everyone, pause and bring it back to the group. Listen first. Act on the group’s decision, not personal power.</p>
+          </section>
+
+          <section class="dialog-section">
+            <h3>Your responsibilities</h3>
+            <ul class="profile-list">
+              <li>Read and follow the <a href="guidelines.html">Unbought Community Guidelines</a> and your group’s own guidelines.</li>
+              <li>Keep group guidelines clear. If guidelines need to change, run a group vote before changing them.</li>
+              <li>Use admin tools for care and organization: group settings, guideline votes, moderation tasks, and standing-admin support when needed.</li>
+              <li>Handle reports carefully. Reports need evidence and impartial member review. Do not punish someone on a rumor, a hunch, or personal conflict.</li>
+              <li>Protect privacy. Do not share someone’s private details, report text, or evidence outside the proper review process.</li>
+              <li>Step back when you are conflicted. If a case involves you or someone close to you, do not act as the decider.</li>
+              <li>Be ready to hand the role on. Admin seats rotate on staggered cycles so responsibility is shared.</li>
+            </ul>
+          </section>
+
+          <section class="dialog-section">
+            <h3>How decisions work</h3>
+            <p>Group members propose and vote. Admins help put the agreed decision into action. If the group has not decided, your role is to help the group talk it through, not to make the decision for them.</p>
+            <p>Before you act, ask: “Did the group agree to this? Is there evidence? Am I being fair? Am I protecting people’s dignity and safety?”</p>
+          </section>
+
+          <div class="dialog-actions">
+            <button class="button button--ghost" type="button" data-dialog-close>I understand</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(dialog);
+    dialog.querySelectorAll('[data-dialog-close]').forEach((button) => {
+      button.addEventListener('click', () => closeDialog(dialog));
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) closeDialog(dialog);
+    });
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      event.preventDefault();
+      closeDialog(dialog);
+    });
+    adminCongratsDialog = dialog;
+    openDialog(dialog);
+  }
+
+  /* ------------------------------------------------------------------------
      05. Member account, hours, confirmed exchanges & future funding plans
      ------------------------------------------------------------------------ */
   function renderMemberAccount() {
@@ -10243,7 +10420,10 @@
             <p class="eyebrow">The Commons</p>
             <h3 id="commons-title">Everything you can take part in</h3>
           </div>
-          <p class="commons-intro-copy">Pick a doorway from the menu, or use these shortcuts. Public listings and community posts are shared through Supabase when connected; private notes, messages, and records stay in this browser.</p>
+          <div>
+            <p class="commons-intro-copy">Pick a doorway from the menu, or use these shortcuts. Public listings and community posts are shared through Supabase when connected; private notes, messages, and records stay in this browser.</p>
+            <button type="button" class="button button--ghost button--small" data-open-member-guide>How to use Unbought</button>
+          </div>
         </div>
         <nav class="commons-links" aria-label="Commons shortcuts">
           <a class="commons-link" href="freelabor.html">
@@ -11023,6 +11203,7 @@
     renderNotifications();
     announce('You read both guidelines and your group admin role is active.');
     showToast('Guidelines confirmed. Your admin role is active.', false);
+    openAdminCongratsDialog(group, seat);
   }
 
   function declineGroupAdminRead(groupId, seat) {
@@ -14420,6 +14601,9 @@
         }
 
         setSession(true, credential);
+        if (!state.memberGuideSeen) {
+          sessionStorage.setItem('unbought:show-member-guide', '1');
+        }
         const welcomeName = state.pledge ? state.pledge.name : username;
         if (credential.role === 'representative') {
           announce(`Welcome back, ${credential.label || 'authorized representative'}. You are signed in on behalf of ${welcomeName}.`);
@@ -15555,6 +15739,7 @@
     initInquiryDialog();
     initConfirmDialog();
     initCareCircleApplication();
+    initMemberGuide();
     initResetDemo();
   }
 

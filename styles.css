@@ -9899,6 +9899,36 @@ body[data-directory-scope="goods"] .product-card .listing-title:hover {
   margin-top: 0.55rem;
 }
 
+.dialog--member-guide .dialog-content,
+.dialog--wide .dialog-content {
+  gap: 1rem;
+}
+.dialog-lead {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--ink);
+}
+.dialog-section {
+  border-top: 1px solid var(--line);
+  padding-top: 0.9rem;
+}
+.dialog-section h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+.dialog-section p {
+  margin: 0 0 0.65rem;
+}
+.dialog-section p:last-child {
+  margin-bottom: 0;
+}
+.dialog-section .profile-list {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+.dialog-section .profile-list li + li {
+  margin-top: 0.45rem;
+}
 .dialog--safety-standards .dialog-content {
   max-height: min(68vh, 680px);
 }
