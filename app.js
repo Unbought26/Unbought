@@ -5223,7 +5223,7 @@
     }
     if (result && result.error && /Sign in as a pledged member/i.test(result.error) && !publicWriteNoticeShown) {
       publicWriteNoticeShown = true;
-      showToast('Shared content stayed on this device. Sign in as a pledged member to publish it.', true);
+      showToast('Shared content stayed on this device. To publish it, sign in with Supabase in Dashboard > Settings > Private data sync (sync consent must be on and your pledge active).', true);
     }
   }
 
