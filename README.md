@@ -613,9 +613,10 @@ group moves the member out of the previous town group. Town group profiles show 
 location below the title with city/state and ZIP.
 
 These are the local group admin seats, separate from Supabase's rotating
-web-developer admins. Local admin seats last 1 week for workers only. Admins
-cycle out each week until every working member in the group has served, then the
-cycle repeats. Worker eligibility uses track, profession, skills, or confirmed
+web-developer admins. Local admin seats last 7 days for workers only. One seat
+cycles out each day on a staggered schedule (for example Mon–Sun, Tue–Mon,
+Wed–Tue), and the rotation continues until every working member has served before
+repeating. Worker eligibility uses track, profession, skills, or confirmed
 exchanges; Care Circle, Observer, and Apprentice members cannot hold a seat or be
 added as a standing admin. When notified of a seat, the member must read the
 Unbought Community Guidelines and that group’s guidelines, then accept by 6pm
