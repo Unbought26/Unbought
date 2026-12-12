@@ -1053,6 +1053,9 @@
         compactDashboard: false,
         showPrototypeNotices: true
       },
+      memberGuideSeen: '',
+      memberGuideDontShow: false,
+      memberGuideSnoozeUntil: '',
       messages: [],
       chats: [],
       publicContacts: [],
@@ -4710,6 +4713,10 @@
       };
     }
 
+    fallback.memberGuideSeen = cleanString(raw.memberGuideSeen, 40);
+    fallback.memberGuideDontShow = Boolean(raw.memberGuideDontShow);
+    fallback.memberGuideSnoozeUntil = cleanString(raw.memberGuideSnoozeUntil, 40);
+
     if (Array.isArray(raw.messages)) {
       fallback.messages = raw.messages
         .filter((item) => item && typeof item === 'object' && typeof item.body === 'string')
@@ -7713,81 +7720,211 @@
       memberGuideDialog = existing;
       return memberGuideDialog;
     }
+    const slides = [
+      {
+        eyebrow: 'The Commons',
+        title: 'Welcome to Unbought',
+        body: `<p class="dialog-lead">This is a plain guide to what you can do right now. Unbought is a no-hierarchy commons: people decide together, and no one is a boss over other members.</p>
+               <p>Swipe or use the arrows to move through each part of the guide.</p>`
+      },
+      {
+        eyebrow: 'Dashboard',
+        title: 'Navigate the Commons',
+        body: `<p>Use the Dashboard menu to move around.</p>
+               <ul class="guide-list">
+                 <li><strong>The Commons</strong> — your home base: shortcuts, your posts, and community chat.</li>
+                 <li><strong>Free Labor</strong> — offer skills and time.</li>
+                 <li><strong>Free Stuff</strong> — offer goods.</li>
+                 <li><strong>Groups</strong> — your local group, group chat, and group decisions.</li>
+                 <li><strong>Profile</strong> — what others can see.</li>
+                 <li><strong>Settings</strong> — your local account and sync choices.</li>
+               </ul>`
+      },
+      {
+        eyebrow: 'Post',
+        title: 'Post labor and free stuff',
+        body: `<p>Sign in and accept the safety standards first. Then go to <a href="freelabor.html#post-trigger">Free Labor</a> to offer a skill or service, or <a href="freestuff.html#post-trigger">Free Stuff</a> to offer goods.</p>
+               <p><strong>Public:</strong> Free Labor and Free Stuff listings appear in the public directories. When Supabase is connected, listing details are shared through the public bridge. Photos, messages, report text, and private details stay local to this browser.</p>
+               <p><strong>Unbought community:</strong> Use Dashboard → The Commons → Community chat to start a channel or thread for the wider Unbought community.</p>
+               <p><strong>Your group:</strong> Use the Group page for group chat and group decisions. Group posts stay in that group space.</p>`
+      },
+      {
+        eyebrow: 'Care & safety',
+        title: 'Community guidelines and reporting',
+        body: `<p>Read the <a href="guidelines.html">Community Guidelines</a> before you post, request, or join a group. They cover consent, honest scope, safety, care, and how concerns are handled.</p>
+               <p>To report someone, use the report button on a post, message, or profile where it appears. Choose the reason, add plain details, and include evidence only if you have it.</p>
+               <p>Report text and evidence stay local in this prototype. If private sync is on, only the reported member’s local ID and an open/settled status may be sent. If there is criminal danger, contact local emergency services first.</p>`
+      },
+      {
+        eyebrow: 'Shared duty',
+        title: 'Group admins',
+        body: `<p>Groups have no bosses. Admin duty is shared by workers. Admin seats last 7 days. One admin seat cycles out each day on a staggered schedule, and the rotation continues until every working member has served before repeating.</p>
+               <p>Before using admin tools, an admin must read the Unbought Community Guidelines and the group’s guidelines and accept. If they decline or miss the deadline, a backup is chosen.</p>
+               <p>Active admins can help keep the group organized and safe: update group guidelines, run guideline votes, manage group settings, add a standing admin, and handle group moderation tasks. Reports still need evidence and impartial review; an admin is not a judge.</p>`
+      },
+      {
+        eyebrow: 'Together',
+        title: 'Groups, alliances, and future building',
+        body: `<p>You can leave a group when another active admin is recorded, and you can join another group that has room. Group membership is local in this prototype.</p>
+               <p>Alliances are voluntary links between groups. Groups decide whether to accept an alliance. Working members can vote on alliance terms and guidelines. Alliances help groups share skills, coordinate work, and support each other without creating a hierarchy.</p>
+               <p>Groups can use alliances to plan real work: food, repairs, care, teaching, building, tech, and other local industries. Housing and funding are not active in this beta; future plans belong on <a href="future.html">What’s to Come</a> and only move forward with clear consent, legal groundwork, and community decisions.</p>`
+      }
+    ];
+
     const dialog = document.createElement('dialog');
     dialog.className = 'dialog dialog--wide dialog--member-guide';
     dialog.id = 'member-guide-dialog';
     dialog.setAttribute('aria-labelledby', 'member-guide-title');
     dialog.innerHTML = `
-      <div class="dialog-shell">
-        <div class="dialog-top">
-          <h2 id="member-guide-title">How to use Unbought</h2>
+      <div class="dialog-shell guide-shell">
+        <div class="dialog-top guide-top">
+          <div>
+            <p class="eyebrow guide-eyebrow">Member guide</p>
+            <h2 id="member-guide-title">How to use Unbought</h2>
+          </div>
           <button class="icon-button" type="button" data-dialog-close aria-label="Close the member guide">
             <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-close"></use></svg>
           </button>
         </div>
-        <div class="dialog-content">
-          <p class="dialog-lead">This is a plain guide to what you can do right now. Unbought is a no-hierarchy commons: people decide together, and no one is a boss over other members.</p>
-
-          <section class="dialog-section">
-            <h3>Navigate the Commons</h3>
-            <p>Use the Dashboard menu to move around. <strong>The Commons</strong> is your home base: shortcuts, your posts, and community chat. <strong>Free Labor</strong> is for skills and time. <strong>Free Stuff</strong> is for goods. <strong>Groups</strong> is for your local group, group chat, and group decisions. <strong>Profile</strong> shows what others can see. <strong>Settings</strong> holds your local account and sync choices.</p>
-          </section>
-
-          <section class="dialog-section">
-            <h3>Post labor and free stuff</h3>
-            <p>Sign in and accept the safety standards first. Then go to <a href="freelabor.html#post-trigger">Free Labor</a> to offer a skill or service, or <a href="freestuff.html#post-trigger">Free Stuff</a> to offer goods.</p>
-            <p><strong>Public:</strong> Free Labor and Free Stuff listings appear in the public directories. When Supabase is connected, listing details are shared through the public bridge. Photos, messages, report text, and private details stay local to this browser.</p>
-            <p><strong>Unbought community:</strong> Use Dashboard → The Commons → Community chat to start a channel or thread for the wider Unbought community. Shared community posts go through the public bridge when connected.</p>
-            <p><strong>Your group:</strong> Use the Group page for group chat and group decisions. Group posts stay in that group space. If something is only for your group, post it in the group chat instead of a public listing.</p>
-          </section>
-
-          <section class="dialog-section">
-            <h3>Community guidelines and reporting</h3>
-            <p>Read the <a href="guidelines.html">Community Guidelines</a> before you post, request, or join a group. They cover consent, honest scope, safety, care, and how concerns are handled.</p>
-            <p>To report someone, use the report button on a post, message, or profile where it appears. Choose the reason, add plain details, and include evidence only if you have it. Report text and evidence stay local in this prototype. If private sync is on, only the reported member’s local ID and an open/settled status may be sent. If there is criminal danger, contact local emergency services first.</p>
-          </section>
-
-          <section class="dialog-section">
-            <h3>Group admins</h3>
-            <p>Groups have no bosses. Admin duty is shared by workers. Admin seats last 7 days. One admin seat cycles out each day on a staggered schedule, and the rotation continues until every working member in the group has served before repeating. Only workers can hold a seat or be added as a standing admin.</p>
-            <p>Before using admin tools, an admin must read the Unbought Community Guidelines and the group’s guidelines and accept. If they decline or miss the deadline, a backup is chosen. Active admins can help keep the group organized and safe: update group guidelines, run guideline votes, manage group settings, add a standing admin, and handle group moderation tasks. Reports still need evidence and impartial review; an admin is not a judge.</p>
-          </section>
-
-          <section class="dialog-section">
-            <h3>Switch groups and alliances</h3>
-            <p>You can leave a group when another active admin is recorded, and you can join another group that has room. Group membership is local in this prototype.</p>
-            <p>Alliances are voluntary links between groups in the Unbought network. Groups decide whether to accept an alliance. Working members can vote on alliance terms and guidelines. Group admins can record allied group IDs in group settings. Alliances help groups share skills, coordinate work, and support each other without creating a hierarchy.</p>
-          </section>
-
-          <section class="dialog-section">
-            <h3>Build industries and future housing</h3>
-            <p>Groups can use alliances to plan real work: food, repairs, care, teaching, building, tech, and other local industries made by and for members. The goal is to turn shared labor and trust into stable production that can support members over time, including future housing for Unbought members.</p>
-            <p>Housing and funding are not active in this beta. When groups are ready, those plans belong on <a href="future.html">What’s to Come</a> and only move forward with clear consent, legal groundwork, and community decisions.</p>
-          </section>
-
-          <div class="dialog-actions">
-            <button class="button button--ghost" type="button" data-dialog-close>Close</button>
+        <div class="dialog-content guide-content">
+          <div class="guide-progress" aria-live="polite">
+            <span class="badge badge--soft guide-step-badge" data-guide-step>1 / ${slides.length}</span>
+            <div class="guide-dots" aria-label="Guide slides">
+              ${slides.map((_, i) => `<button type="button" class="guide-dot${i === 0 ? ' is-active' : ''}" data-guide-dot="${i}" aria-label="Go to slide ${i + 1}" aria-current="${i === 0 ? 'true' : 'false'}"></button>`).join('')}
+            </div>
+          </div>
+          <div class="guide-viewport" data-guide-viewport>
+            <div class="guide-track" data-guide-track style="transform:translateX(0%)">
+              ${slides.map((slide, i) => `
+                <article class="guide-slide${i === 0 ? ' is-active' : ''}" data-guide-slide="${i}" aria-hidden="${i === 0 ? 'false' : 'true'}">
+                  <div class="guide-slide-card">
+                    <p class="eyebrow">${slide.eyebrow}</p>
+                    <h3>${slide.title}</h3>
+                    <div class="guide-slide-body">${slide.body}</div>
+                  </div>
+                </article>`).join('')}
+            </div>
+          </div>
+          <div class="guide-preference">
+            <label class="checkbox guide-pref-check">
+              <input type="checkbox" data-guide-dont-show>
+              <span>Don't show this again</span>
+            </label>
+            <button class="button button--ghost button--small" type="button" data-guide-snooze>Show this again in 3 days</button>
+          </div>
+          <div class="dialog-actions guide-actions">
+            <button class="button button--ghost" type="button" data-guide-prev>Back</button>
+            <span class="guide-swipe-hint" aria-hidden="true">Swipe for more</span>
+            <button class="button button--primary" type="button" data-guide-next>Next</button>
           </div>
         </div>
       </div>`;
     document.body.appendChild(dialog);
+
+    let index = 0;
+    const track = dialog.querySelector('[data-guide-track]');
+    const step = dialog.querySelector('[data-guide-step]');
+    const prev = dialog.querySelector('[data-guide-prev]');
+    const next = dialog.querySelector('[data-guide-next]');
+    const dots = Array.from(dialog.querySelectorAll('[data-guide-dot]'));
+    const slideEls = Array.from(dialog.querySelectorAll('[data-guide-slide]'));
+    const viewport = dialog.querySelector('[data-guide-viewport]');
+    const dontShow = dialog.querySelector('[data-guide-dont-show]');
+    const snoozeBtn = dialog.querySelector('[data-guide-snooze]');
+
+    if (dontShow) {
+      dontShow.checked = Boolean(state.memberGuideDontShow);
+      dontShow.addEventListener('change', () => {
+        state.memberGuideDontShow = Boolean(dontShow.checked);
+        if (state.memberGuideDontShow) state.memberGuideSnoozeUntil = '';
+        state.memberGuideSeen = new Date().toISOString();
+        saveState();
+      });
+    }
+    if (snoozeBtn) {
+      snoozeBtn.addEventListener('click', () => {
+        state.memberGuideDontShow = false;
+        if (dontShow) dontShow.checked = false;
+        state.memberGuideSnoozeUntil = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString();
+        state.memberGuideSeen = new Date().toISOString();
+        saveState();
+        closeDialog(dialog);
+        showToast('You’ll see this guide again in 3 days.', false);
+      });
+    }
+
+    function renderGuide() {
+      track.style.transform = `translateX(-${index * 100}%)`;
+      step.textContent = `${index + 1} / ${slides.length}`;
+      dots.forEach((dot, i) => {
+        const active = i === index;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-current', active ? 'true' : 'false');
+      });
+      slideEls.forEach((el, i) => {
+        const active = i === index;
+        el.classList.toggle('is-active', active);
+        el.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      prev.disabled = index === 0;
+      next.textContent = index === slides.length - 1 ? 'Done' : 'Next';
+    }
+    function goTo(i) {
+      index = Math.max(0, Math.min(slides.length - 1, i));
+      renderGuide();
+    }
+    prev.addEventListener('click', () => goTo(index - 1));
+    next.addEventListener('click', () => {
+      if (index >= slides.length - 1) { closeDialog(dialog); return; }
+      goTo(index + 1);
+    });
+    dots.forEach((dot) => dot.addEventListener('click', () => goTo(Number(dot.dataset.guideDot))));
+
+    let touchX = null;
+    let touchY = null;
+    viewport.addEventListener('touchstart', (e) => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      touchX = t.clientX; touchY = t.clientY;
+    }, { passive: true });
+    viewport.addEventListener('touchend', (e) => {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t || touchX === null) return;
+      const dx = t.clientX - touchX;
+      const dy = t.clientY - touchY;
+      touchX = null; touchY = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      if (dx < 0) goTo(index + 1); else goTo(index - 1);
+    }, { passive: true });
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.isComposing) return;
+      if (event.key === 'Escape') { event.preventDefault(); closeDialog(dialog); return; }
+      if (event.key === 'ArrowRight') { event.preventDefault(); goTo(index + 1); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); goTo(index - 1); }
+    });
+
     dialog.querySelectorAll('[data-dialog-close]').forEach((button) => {
       button.addEventListener('click', () => closeDialog(dialog));
     });
     dialog.addEventListener('click', (event) => {
       if (event.target === dialog) closeDialog(dialog);
     });
-    dialog.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || event.isComposing) return;
-      event.preventDefault();
-      closeDialog(dialog);
-    });
+
+    dialog._guideReset = () => {
+      index = 0;
+      renderGuide();
+      const cb = dialog.querySelector('[data-guide-dont-show]');
+      if (cb) cb.checked = Boolean(state.memberGuideDontShow);
+    };
+    renderGuide();
     memberGuideDialog = dialog;
     return dialog;
   }
 
   function openMemberGuideDialog() {
     const dialog = buildMemberGuideDialog();
+    if (typeof dialog._guideReset === 'function') dialog._guideReset();
     openDialog(dialog);
   }
 
@@ -7804,7 +7941,17 @@
       || Boolean(document.querySelector('[data-open-member-guide]'));
     const pendingLoginGuide = sessionStorage.getItem('unbought:show-member-guide') === '1';
     if (pendingLoginGuide) sessionStorage.removeItem('unbought:show-member-guide');
-    if (onDashboard && isSignedIn() && isMember() && !state.memberGuideSeen) {
+
+    const dontShow = Boolean(state.memberGuideDontShow);
+    const snoozeUntil = Date.parse(state.memberGuideSnoozeUntil || '');
+    const snoozed = Number.isFinite(snoozeUntil) && snoozeUntil > Date.now();
+    const snoozeExpired = Number.isFinite(snoozeUntil) && snoozeUntil <= Date.now();
+    const seen = Boolean(state.memberGuideSeen);
+    const shouldAuto = onDashboard && isSignedIn() && isMember() && !dontShow && !snoozed
+      && (!seen || snoozeExpired || pendingLoginGuide);
+
+    if (shouldAuto) {
+      if (snoozeExpired) state.memberGuideSnoozeUntil = '';
       state.memberGuideSeen = new Date().toISOString();
       saveState();
       window.setTimeout(() => openMemberGuideDialog(), 150);
@@ -14603,7 +14750,10 @@
         }
 
         setSession(true, credential);
-        if (!state.memberGuideSeen) {
+        const guideDontShow = Boolean(state.memberGuideDontShow);
+        const guideSnoozeUntil = Date.parse(state.memberGuideSnoozeUntil || '');
+        const guideSnoozed = Number.isFinite(guideSnoozeUntil) && guideSnoozeUntil > Date.now();
+        if (!guideDontShow && !guideSnoozed) {
           sessionStorage.setItem('unbought:show-member-guide', '1');
         }
         const welcomeName = state.pledge ? state.pledge.name : username;
