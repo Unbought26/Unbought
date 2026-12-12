@@ -911,14 +911,8 @@
     return `--profile-bg:${theme.background};--profile-fg:${theme.content}`;
   }
 
-  // A small local sample directory so the prototype can demonstrate member
-  // search and the request flow. These are not real accounts; nothing is sent.
-  const LOCAL_MEMBER_DIRECTORY = Object.freeze([
-    { id: 'sample-member-maya', name: 'Maya Torres', profession: 'Baker', cityState: 'Stroudsburg, PA', physicalCounty: 'Monroe', physicalState: 'PA' },
-    { id: 'sample-member-jordan', name: 'Jordan Lee', profession: 'Electrician', cityState: 'East Stroudsburg, PA', physicalCounty: 'Monroe', physicalState: 'PA' },
-    { id: 'sample-member-sam', name: 'Sam Rivera', profession: 'Care worker', cityState: 'Scranton, PA', physicalCounty: 'Lackawanna', physicalState: 'PA' },
-    { id: 'sample-member-ana', name: 'Ana Patel', profession: 'Teacher', cityState: 'Stroudsburg, PA', physicalCounty: 'Monroe', physicalState: 'PA' }
-  ]);
+  // Real members come from the local roster/public sync. No fake sample profiles.
+  const LOCAL_MEMBER_DIRECTORY = Object.freeze([]);
 
   const SKILL_OPTIONS = Object.freeze({
     paid: Object.freeze([
@@ -1048,17 +1042,7 @@
       groupAdminReads: [],
       safetyAcknowledgments: [],
       friends: [],
-      friendRequests: [{
-        id: 'sample-friend-request-maya',
-        memberId: 'sample-member-maya',
-        name: 'Maya Torres',
-        profession: 'Baker',
-        cityState: 'Stroudsburg, PA',
-        direction: 'incoming',
-        status: 'pending',
-        createdAt: new Date().toISOString(),
-        sample: true
-      }],
+      friendRequests: [],
       groupJoinRequests: [],
       groups: [],
       groupPosts: [],
@@ -4853,7 +4837,7 @@
 
     if (Array.isArray(raw.friendRequests)) {
       fallback.friendRequests = raw.friendRequests
-        .filter((item) => item && typeof item === 'object')
+        .filter((item) => item && typeof item === 'object' && !item.sample)
         .slice(0, 150)
         .map((item) => ({
           id: cleanString(item.id, 100) || makeId('friend-request'),
@@ -4865,9 +4849,9 @@
           status: ['accepted', 'declined'].includes(item.status) ? item.status : 'pending',
           createdAt: cleanString(item.createdAt, 40) || new Date().toISOString(),
           respondedAt: cleanString(item.respondedAt, 40),
-          sample: Boolean(item.sample)
+          sample: false
         }))
-        .filter((item) => item.memberId && item.name);
+        .filter((item) => item.memberId && item.name && !/^sample-member-/i.test(item.memberId));
     }
 
     if (Array.isArray(raw.groupJoinRequests)) {
@@ -5899,8 +5883,8 @@
   }
 
   function getAllListings() {
-    // User posts appear first; seed listings remain available underneath.
-    const all = [...state.listings, ...SEED_LISTINGS];
+    // Only real member-created listings (local + synced public data).
+    const all = Array.isArray(state.listings) ? [...state.listings] : [];
     const scope = getDirectoryScope();
     if (scope === 'goods') return all.filter((listing) => listing.pillar === 'goods');
     if (scope === 'labor') return all.filter((listing) => listing.pillar !== 'goods');
@@ -5928,17 +5912,11 @@
       ? roster.find((entry) => entry && cleanString(entry.name, 60).toLowerCase() === provider)
       : null;
     if (byName && typeof byName.available === 'boolean') return byName.available;
-    const sample = LOCAL_MEMBER_DIRECTORY.find((entry) => entry.name.toLowerCase() === provider);
-    if (sample) {
-      const sampleEntry = roster.find((entry) => entry && entry.memberId === sample.id);
-      if (sampleEntry && typeof sampleEntry.available === 'boolean') return sampleEntry.available;
-    }
-    // Seeded community offers and sample neighbors are available by default.
     return true;
   }
 
-  // Comments on static seed listings cannot live on the seed object, so the
-  // local map is the source of truth whenever it has entries for a listing.
+  // Comments are stored in the local listing-comments map. If a map entry exists
+  // for a listing, it is the source of truth.
   function getListingComments(listing) {
     if (!listing) return [];
     const map = state.listingComments && typeof state.listingComments === 'object'
@@ -6404,15 +6382,24 @@
 
     grid.replaceChildren();
     if (!listings.length) {
+      const hasAny = getAllListings().length > 0;
       const empty = createEl('div', 'no-results');
-      empty.appendChild(createEl('h3', '', 'No offerings match those filters yet.'));
-      empty.appendChild(createEl('p', '', getDirectoryScope() === 'goods'
-        ? 'Try another category, condition, color, brand, or item detail—or post the first free offer here.'
-        : 'Try another pillar, service title, format, search term, or location—or post the first free offer here.'));
-      const reset = createEl('button', 'button button--outline button--small', 'Reset filters');
-      reset.type = 'button';
-      reset.dataset.clearFilters = '';
-      empty.appendChild(reset);
+      empty.appendChild(createEl('h3', '', hasAny ? 'No offerings match those filters yet.' : 'No posts yet.'));
+      empty.appendChild(createEl('p', '', hasAny
+        ? (getDirectoryScope() === 'goods'
+          ? 'Try another category, condition, color, brand, or item detail.'
+          : 'Try another pillar, service title, format, search term, or location.')
+        : 'Be the first to post a free offer for your neighbors.'));
+      if (hasAny) {
+        const reset = createEl('button', 'button button--outline button--small', 'Reset filters');
+        reset.type = 'button';
+        reset.dataset.clearFilters = '';
+        empty.appendChild(reset);
+      } else {
+        const cta = createEl('a', 'button button--primary button--small', 'Post a free offer');
+        cta.href = getDirectoryScope() === 'goods' ? 'freestuff.html#post-offer' : 'freelabor.html#post-offer';
+        empty.appendChild(cta);
+      }
       grid.appendChild(empty);
       return;
     }
@@ -9217,7 +9204,7 @@
   }
 
   function renderProfilePosts(posts) {
-    if (!posts.length) return '<p class="resume-empty">No posts yet.</p>';
+    if (!posts.length) return '<p class="resume-empty">No posts yet. Be the first to post in Free Labor or Free Stuff.</p>';
     const e = escapeHtml;
     return `<ul class="profile-post-list">${posts.map((post) => {
       const href = post.page ? `${post.page}?listing=${encodeURIComponent(post.id)}` : '#top';
@@ -9229,7 +9216,7 @@
   }
 
   function renderCommunityPosts(posts) {
-    if (!posts.length) return '<p class="resume-empty">No community chat posts yet.</p>';
+    if (!posts.length) return '<p class="resume-empty">No community chat posts yet. Be the first to post.</p>';
     const e = escapeHtml;
     return `<ul class="profile-activity-list">${posts.map((post) => `<li>
       <strong>#${e(post.channel)} · ${e(post.subject)}</strong>${post.nsfw ? ' <span class="badge badge--nsfw">NSFW</span>' : ''}
@@ -9533,7 +9520,7 @@
 
   function renderGroupPosts(group, posts, canPost, canModerate) {
     if (!posts.length) {
-      return '<p class="account-note">No group posts yet. Members can start the conversation below.</p>';
+      return '<p class="account-note">No posts yet. Be the first to post in this group.</p>';
     }
     const e = escapeHtml;
     return `<ul class="group-post-list">${posts.map((post) => {
@@ -10338,7 +10325,7 @@
         <p class="contribution-meta">Started by ${e(thread.createdBy || 'a member')} · ${e(formatDate(thread.createdAt) || 'Date not recorded')}</p>
         <div class="chat-list">${threadMessages.length
           ? threadMessages.map(chatMessageMarkup).join('')
-          : '<p class="account-note">No replies yet.</p>'}</div>
+          : '<p class="account-note">No replies yet. Be the first to reply.</p>'}</div>
         <form class="account-form community-form" data-community-reply-form data-thread-id="${e(threadId)}" data-channel-id="${e(channel.id)}">
           <div class="community-form-head"><strong>Reply in this thread</strong><span>Keep the subject with your reply.</span></div>
           <div class="form-row">
@@ -10408,7 +10395,7 @@
           <button type="submit" class="button button--primary button--small">Start thread</button>
         </form>
         ${generalMessages.length ? `<div class="chat-list">${generalMessages.map(chatMessageMarkup).join('')}</div>` : ''}
-        ${channelThreads.length ? channelThreads.map((thread) => threadMarkup(thread, channel)).join('') : '<p class="account-note">No threads in this channel yet. Start one above.</p>'}
+        ${channelThreads.length ? channelThreads.map((thread) => threadMarkup(thread, channel)).join('') : '<p class="account-note">No posts yet. Be the first to post a thread.</p>'}
       </details>`;
     };
 
@@ -10452,7 +10439,7 @@
             <span class="commons-count">${posts.length}</span>
           </div>
           <p class="account-note">Offers you have saved in this browser appear here.</p>
-          ${posts.length ? `<ul class="contribution-list">${posts.map((post) => `<li class="contribution-item"><strong>${e(post.title)}</strong><span class="contribution-meta">${e(formatDate(post.createdAt))} · ${e(post.provider || '')}</span></li>`).join('')}</ul>` : `<p class="account-note">You have not posted an offering in this browser yet.</p>`}
+          ${posts.length ? `<ul class="contribution-list">${posts.map((post) => `<li class="contribution-item"><strong>${e(post.title)}</strong><span class="contribution-meta">${e(formatDate(post.createdAt))} · ${e(post.provider || '')}</span></li>`).join('')}</ul>` : `<p class="account-note">No posts yet. Be the first to post an offering.</p>`}
           <div class="commons-action-links"><a href="freelabor.html#post-trigger">Post free labor</a><a href="freestuff.html#post-trigger">Post free stuff</a></div>
         </section>
 
