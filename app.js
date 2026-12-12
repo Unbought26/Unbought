@@ -1,8 +1,8 @@
 /* ==========================================================================
    UNBOUGHT — app.js
-   Vanilla JavaScript for the Unbought community prototype.
+   Vanilla JavaScript for the Unbought community beta.
 
-   The full prototype record is stored in one versioned localStorage key. When
+   The full local record is stored in one versioned localStorage key. When
    supabase-config.js is configured, a small public-data bridge shares listings,
    group cards, and community chat content. Pledge records and private profile
    fields stay local unless a member explicitly turns on optional private sync
@@ -104,7 +104,7 @@
       label: 'Nov 17, 2026',
       tag: 'Records',
       title: 'Local records stay local',
-      body: 'Your pledge, hours, and private details stay in this browser unless you choose optional sync. Public listings and community posts are shared through Supabase when connected. Future plans are listed on What’s to Come.'
+      body: 'Your pledge, hours, and private details stay on this device unless you choose optional sync. Public listings and community posts are shared with other members when connected. Future plans are listed on What’s to Come.'
     },
     {
       date: '2026-11-16',
@@ -118,14 +118,14 @@
       label: 'Nov 15, 2026',
       tag: 'Membership',
       title: 'Badges are recorded locally',
-      body: 'Seed and Beta Founder labels are calculated from the details you enter and stay pending in this prototype. Volunteer badges appear when you record an offer. The FAQ explains the current labels.'
+      body: 'Seed and Beta Founder labels are calculated from the details you enter and stay pending in this beta. Volunteer badges appear when you record an offer. The FAQ explains the current labels.'
     },
     {
       date: '2026-11-14',
       label: 'Nov 14, 2026',
       tag: 'Volunteering',
       title: 'Offer a skill from any page',
-      body: 'Use a “Volunteer with us” button to record a role. It stays in this browser. With private sync on, Web development adds only your member ID to the automatic admin pool; your note and other offers stay local.'
+      body: 'Use a “Volunteer with us” button to record a role. It stays on this device. With private sync on, Web development adds only your member ID to the automatic admin pool; your note and other offers stay local.'
     },
     {
       date: '2026-11-13',
@@ -146,14 +146,14 @@
       label: 'Nov 11, 2026',
       tag: 'Privacy',
       title: 'Personal details stay private',
-      body: 'The pledge asks for the information a real community needs to know its members, but the public resume shows only chosen details. Legal name, addresses, birthdate, housing status, group, and report count stay out of that public picture. Public listings and community posts are shared through Supabase; private details stay local unless you opt in.'
+      body: 'The pledge asks for the information a real community needs to know its members, but the public resume shows only chosen details. Legal name, addresses, birthdate, housing status, group, and report count stay out of that public picture. Public listings and community posts are can be seen by other members; private details stay local unless you opt in.'
     },
     {
       date: '2026-11-10',
       label: 'Nov 10, 2026',
       tag: 'Feedback',
       title: 'Send feedback from your dashboard',
-      body: 'Dashboard → Suggestions saves ideas locally, and the FAQ button is on every page. Use them while you try the beta. Nothing is delivered from this prototype.'
+      body: 'Dashboard → Suggestions saves ideas locally, and the FAQ button is on every page. Use them while you try the beta. Nothing is sent from this site.'
     }
   ]);
 
@@ -802,7 +802,7 @@
   });
   const VOLUNTEER_ACCESS_COPY = 'Volunteers run Unbought: keeping the website updated, paying the bills, accepting new volunteers, legal work, and the rest of the operating team.';
   const LAUNCH_COORDINATOR_NAME = 'Rachel';
-  const LAUNCH_COORDINATOR_COPY = 'Launch Coordinator is a local-only coordination label for one named person. Because Unbought launches only once, it stays on this profile with no end date. It is not a rank: it gives no authority over other members, no moderator or group-admin tools, and no website, Supabase, or server access.';
+  const LAUNCH_COORDINATOR_COPY = 'Launch Coordinator is a local-only coordination label for one named person. Because Unbought launches only once, it stays on this profile with no end date. It is not a rank: it gives no authority over other members, no moderator or group-admin tools, and no website or server access.';
   const SEED_LABEL_WORDS = Object.freeze({
     law: 'Law',
     lawyer: 'Law',
@@ -833,7 +833,7 @@
     accepted: 'image/jpeg,image/png,image/webp,image/gif,text/*,.txt,.csv,.json,.md,.log,.pdf,audio/*,video/*'
   });
 
-  // Post photos are local previews in this prototype. Each record has a
+  // Post photos are local previews in this beta. Each record has a
   // storageRef field so a future database can hold the real image while the
   // other fields (name, type, size, dimensions, addedAt) stay the same.
   const POST_PHOTOS = Object.freeze({
@@ -1430,7 +1430,7 @@
       labels.push({
         key: 'seed',
         name: seedBadgeLabel(member),
-        detail: `First ${normalizeProfession(member.profession) || 'profession'} in ZIP ${normalizeZip(member.zip || zipFromAddress(member.mailingAddress))} in this browser.`,
+        detail: `First ${normalizeProfession(member.profession) || 'profession'} in ZIP ${normalizeZip(member.zip || zipFromAddress(member.mailingAddress))} on this device.`,
         pending: true
       });
     }
@@ -1522,7 +1522,7 @@
     return `<details class="seed-email">
       <summary>See your seed-member thank-you message</summary>
       <div class="seed-email-body">
-        <p class="seed-email-note">Prototype: in a live system this message would be emailed to you automatically as soon as you became a seed member. It is generated here only as a draft. Nothing is sent or transmitted.</p>
+        <p class="seed-email-note">in a live system this message would be emailed to you automatically as soon as you became a seed member. It is generated here only as a draft. Nothing is sent or transmitted.</p>
         <p><strong>To:</strong> ${e(firstName)} (chosen name; no email is collected)<br><strong>Subject:</strong> ${e(`Thank you for starting Unbought, ${firstName}`)}</p>
         <p>Hi ${e(firstName)},</p>
         <p>Thank you for helping to start the movement. You are the first ${e(profession)} to sign up for Unbought in ZIP ${e(zip || 'your area')} — a seed member. Your badge is <strong>${e(badgeName)}</strong>. ${beta ? 'Because you signed during the beta build period, you are also a Beta Founder.' : ''}${firstYearFounder ? 'Because you signed in the first official year, you are also a First year Founder.' : ''} Seed members are the people who prove a new trade can take root in a place; the whole commons begins with someone willing to go first.</p>
@@ -1771,7 +1771,7 @@
         data.get('privateBackground'), data.get('privateContent'), PROFILE_THEME_DEFAULTS.private);
       saveState();
       renderProfile();
-      announce('Profile colors saved in this browser. Low-contrast pairs are adjusted for readability.');
+      announce('Profile colors saved on this device. Low-contrast pairs are adjusted for readability.');
       showToast('Profile colors saved locally. Low-contrast pairs are adjusted.', false);
     });
     document.addEventListener('click', (event) => {
@@ -2207,7 +2207,7 @@
       addMemberToRoster(state.pledge);
       saveState();
       renderSharedMemberViews();
-      announce('Phone choices and privacy settings saved in this browser.');
+      announce('Phone choices and privacy settings saved on this device.');
       showToast('Phone choices and privacy saved locally.', false);
     });
   }
@@ -2535,7 +2535,7 @@
      monthly pledge is still short. It freezes the pledge, not the membership.
      Requests pause until the pledged hours are completed. After 30 days frozen,
      the member becomes an Observer and any re-pledge needs three impartial
-     active members. All of it stays in this browser; only the optional
+     active members. All of it stays on this device; only the optional
      private-sync snapshot carries the resulting status fields.
      ------------------------------------------------------------------------ */
   function monthKeyFromDate(value) {
@@ -5214,7 +5214,7 @@
     }
     if (result && result.error && /Sign in as a pledged member/i.test(result.error) && !publicWriteNoticeShown) {
       publicWriteNoticeShown = true;
-      showToast('Shared content stayed on this device. To publish it, sign in with Supabase in Dashboard > Settings > Private data sync (sync consent must be on and your pledge active).', true);
+      showToast('Your post was saved on this device, but it was not shared yet. To share it, turn on private sync in Dashboard > Settings and make sure your pledge is active.', true);
     }
   }
 
@@ -5348,7 +5348,7 @@
 
     let text = message || cleanString(state.cloud && state.cloud.lastResult, 200);
     if (!configured) text = 'Private sync is not configured on this deployment.';
-    else if (!enabled) text = text || 'Private sync is off. Your private records stay in this browser.';
+    else if (!enabled) text = text || 'Private sync is off. Your private records stay on this device.';
     else if (email) text = `${text || 'Private sync is on.'} Signed in as ${email}.`;
 
     status.textContent = text;
@@ -5514,7 +5514,7 @@
       ? `${remoteError} Private sync is off on this device.`
       : deleteCopy
         ? 'Private sync is off. Your cloud copy was deleted.'
-        : 'Private sync is off. Your private records stay in this browser.';
+        : 'Private sync is off. Your private records stay on this device.';
     saveStatePrivateOnly();
     renderPrivateSyncStatus(state.cloud.lastResult);
     announce(state.cloud.lastResult);
@@ -5755,7 +5755,7 @@
   }
 
   // Notifications are local drafts of what a live service would deliver. They
-  // are created only by the signed-in member's own actions in this prototype.
+  // are created only by the signed-in member's own actions in this beta.
   function addNotification(type, title, body, options = {}) {
     if (!isMember()) return;
     state.notifications = Array.isArray(state.notifications) ? state.notifications : [];
@@ -6910,7 +6910,7 @@
       applyFilters();
     }
     announce('Your comment was added locally.');
-    showToast('Comment saved in this browser. Nothing was transmitted.', false);
+    showToast('Comment saved on this device. Nothing was transmitted.', false);
   }
 
   function initDirectory() {
@@ -7025,7 +7025,7 @@
         <div class="dialog-content">
           <h2 id="post-dialog-title">${escapeHtml(heading)}</h2>
           <p id="post-dialog-intro">${escapeHtml(intro)}</p>
-          <p class="dialog-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-shield"></use></svg> Posting is for pledged members. No porn and no prostitution; there are free websites that can serve you outside of Unbought. Tag anything else unsuitable for minors as NSFW. Public listing details are shared through Supabase when connected; photos, comments, and private details stay in this browser.</p>
+          <p class="dialog-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-shield"></use></svg> Posting is for pledged members. No porn and no prostitution; there are free websites that can serve you outside of Unbought. Tag anything else unsuitable for minors as NSFW. Public listing details can be seen by other members when shared. Photos, comments, and private details stay on this device.</p>
           <div id="post-form-mount"></div>
         </div>
       </div>`;
@@ -7286,7 +7286,7 @@
       if (intro) intro.textContent = postDialogDefaults.intro;
     }
     const status = document.getElementById('post-status');
-    if (status) status.textContent = postStatusDefaultText || 'For pledged members. Public listing details are shared through Supabase when connected; photos, comments, and private details stay on this device.';
+    if (status) status.textContent = postStatusDefaultText || 'For pledged members. Public listing details can be seen by other members when shared. Photos, comments, and private details stay on this device.';
   }
 
   function openEditListing(id, trigger) {
@@ -7365,7 +7365,7 @@
     if (eyebrow) eyebrow.textContent = 'Edit your listing';
     if (title) title.textContent = 'Edit your listing';
     if (intro) intro.textContent = 'Update the details neighbors see. Requests, comments, and the original posting date stay with this listing.';
-    if (status) status.textContent = 'Saving updates this listing in this browser. Public details already shared are not changed in Supabase in this build; photos, comments, and private details stay on this device.';
+    if (status) status.textContent = 'Saving your changes on this device. Public details that were already shared cannot be changed in this beta; photos, comments, and private details stay on this device.';
 
     openDialog(postDialog);
     announce(`Editing your listing ${listing.title}.`);
@@ -7636,7 +7636,7 @@
         };
         Object.assign(editingListing, listing, preserved);
         addNotification('listing', 'Listing updated locally',
-          `Your changes to ${listing.title} were saved in this browser. Public details already shared are not changed in Supabase in this build.`,
+          `Your changes to ${listing.title} were saved on this device. Public details already shared are not changed in Supabase in this build.`,
           { sourceId: editingListing.id });
       } else {
         state.listings.unshift(listing);
@@ -7658,18 +7658,18 @@
       const postStatus = document.getElementById('post-status');
       if (postStatus) {
         postStatus.textContent = editingListing
-          ? 'Changes saved in this browser. Public details already shared are not changed in Supabase in this build.'
+          ? 'Changes saved on this device. Public details that were already shared cannot be changed in this beta.'
           : customTitleForMaintainer
             ? 'Published. Your custom title was saved locally in Dashboard → Suggestions for the site maintainer. Nothing was transmitted.'
             : 'Published. Your listing is now in the directory above.';
       }
       showToast(editingListing
-        ? 'Listing changes saved in this browser.'
+        ? 'Listing changes saved on this device.'
         : customTitleForMaintainer
           ? 'Listing published; custom title saved locally for the maintainer.'
           : 'Listing published to this browser.', false);
       announce(editingListing
-        ? `Your listing “${listing.title}” was updated in this browser.`
+        ? `Your listing “${listing.title}” was updated on this device.`
         : `Your listing “${listing.title}” was published. It is at the top of the directory.`);
       focusListingTitle(editingListing ? editingListing.id : listing.id);
     });
@@ -7744,7 +7744,7 @@
         eyebrow: 'Post',
         title: 'Post labor and free stuff',
         body: `<p>Sign in and accept the safety standards first. Then go to <a href="freelabor.html#post-trigger">Free Labor</a> to offer a skill or service, or <a href="freestuff.html#post-trigger">Free Stuff</a> to offer goods.</p>
-               <p><strong>Public:</strong> Free Labor and Free Stuff listings appear in the public directories. When Supabase is connected, listing details are shared through the public bridge. Photos, messages, report text, and private details stay local to this browser.</p>
+               <p><strong>Public:</strong> Free Labor and Free Stuff listings appear in the public directories. When sharing is connected, listing details can be seen by other members. Photos, messages, report text, and private details stay on this device.</p>
                <p><strong>Unbought community:</strong> Use Dashboard → The Commons → Community chat to start a channel or thread for the wider Unbought community.</p>
                <p><strong>Your group:</strong> Use the Group page for group chat and group decisions. Group posts stay in that group space.</p>`
       },
@@ -7753,7 +7753,7 @@
         title: 'Community guidelines and reporting',
         body: `<p>Read the <a href="guidelines.html">Community Guidelines</a> before you post, request, or join a group. They cover consent, honest scope, safety, care, and how concerns are handled.</p>
                <p>To report someone, use the report button on a post, message, or profile where it appears. Choose the reason, add plain details, and include evidence only if you have it.</p>
-               <p>Report text and evidence stay local in this prototype. If private sync is on, only the reported member’s local ID and an open/settled status may be sent. If there is criminal danger, contact local emergency services first.</p>`
+               <p>Report text and evidence stay local in this beta. If private sync is on, only the reported member’s local ID and an open/settled status may be sent. If there is criminal danger, contact local emergency services first.</p>`
       },
       {
         eyebrow: 'Shared duty',
@@ -7765,7 +7765,7 @@
       {
         eyebrow: 'Together',
         title: 'Groups, alliances, and future building',
-        body: `<p>You can leave a group when another active admin is recorded, and you can join another group that has room. Group membership is local in this prototype.</p>
+        body: `<p>You can leave a group when another active admin is recorded, and you can join another group that has room. Group membership is local in this beta.</p>
                <p>Alliances are voluntary links between groups. Groups decide whether to accept an alliance. Working members can vote on alliance terms and guidelines. Alliances help groups share skills, coordinate work, and support each other without creating a hierarchy.</p>
                <p>Groups can use alliances to plan real work: food, repairs, care, teaching, building, tech, and other local industries. Housing and funding are not active in this beta; future plans belong on <a href="future.html">What’s to Come</a> and only move forward with clear consent, legal groundwork, and community decisions.</p>`
       }
@@ -8240,7 +8240,7 @@
               <p class="form-hint">Members only · Web development + private sync adds only your member ID to the admin pool</p>
             </div>
           </form>
-          <p class="account-note">Recording an offer adds the Volunteer badge and local operating-team access in this browser. It is not a job, a background check, or real administrative access. With private sync on, Web development also adds your member ID to the rotating admin pool; your note and other offers stay local.</p>
+          <p class="account-note">Recording an offer adds the Volunteer badge and local operating-team access on this device. It is not a job, a background check, or real administrative access. With private sync on, Web development also adds your member ID to the rotating admin pool; your note and other offers stay local.</p>
           <p class="volunteer-join-status" id="volunteer-dialog-status" data-volunteer-status role="status">No volunteer offers recorded yet.</p>
         </div>
       </div>`;
@@ -8316,7 +8316,7 @@
       const note = cleanString(data.get('note'), 280);
 
       if (getMemberVolunteerInterests().some((item) => item.role === role)) {
-        announce('You already recorded an offer for that role in this browser.');
+        announce('You already recorded an offer for that role on this device.');
         showToast('That volunteer role is already recorded for your account.', false);
         return;
       }
@@ -8339,7 +8339,7 @@
       form.reset();
       renderVolunteerStatus();
       renderSharedMemberViews();
-      announce(`Volunteer offer for ${VOLUNTEER_ROLES[role]} recorded. Your Volunteer badge and local member-area access are active in this browser.`);
+      announce(`Volunteer offer for ${VOLUNTEER_ROLES[role]} recorded. Your Volunteer badge and local member-area access are active on this device.`);
       showToast(role === 'web' && state.cloud && state.cloud.enabled
         ? 'Web development offer recorded. Your member ID was added to the private admin pool.'
         : 'Volunteer offer, badge, and local access recorded here.', false);
@@ -8383,7 +8383,7 @@
     const subtitle = coordinator ? LAUNCH_COORDINATOR_COPY : VOLUNTEER_ACCESS_COPY;
     const note = coordinator
       ? 'This local label stays on your member profile and dashboard with no end date because the launch happens once. It does not enter the web-developer pool, count toward the more-than-seven-developer rule, or change report-pause consent.'
-      : `Your recorded role${roles ? `: <strong>${e(roles)}</strong>` : ''} gives you local access to the member-area tools on this device. It grants no Supabase admin access; optional private sync uses a separate Supabase Auth account only after you opt in.`;
+      : `Your recorded role${roles ? `: <strong>${e(roles)}</strong>` : ''} gives you local access to member tools on this device. It does not give website or server admin access.`;
     panel.hidden = false;
     panel.innerHTML = `<section class="account-card volunteer-access-card">
       <header class="account-panel-head">
@@ -8588,7 +8588,7 @@
             accountDetail('Representative user', e(m.powerOfAttorney.username || 'Not set'))
           ] : [])
         ])}
-        <p class="account-note">These are local demo sign-ins, not real logins. Local sign-in details are stored only on this device and are never uploaded. Optional private sync uses a separate Supabase Auth account. A representative sign-in can manage this member’s record locally on their behalf.</p>`)
+        <p class="account-note">These are local demo sign-ins, not real logins. Local sign-in details are stored only on this device and are never uploaded. Optional private sync uses a separate sign-in account. A representative sign-in can manage this member’s record locally on their behalf.</p>`)
     ].join('');
   }
 
@@ -8707,7 +8707,7 @@
       ? `Recorded ${formatDate(safetyAck.acceptedAt)} · ${safetyAck.label}`
       : 'No acknowledgment recorded yet.';
     const notice = state.settings && state.settings.showPrototypeNotices
-      ? `<p class="prototype-note">Prototype: account details and local sign-in are stored only on this device and are never uploaded. Local sign-ins are not real accounts; optional private sync uses Supabase Auth after you explicitly opt in.</p>`
+      ? `<p class="prototype-note">account details and local sign-in are stored only on this device and are never uploaded. Local sign-ins are not real accounts; optional private sync uses a separate sign-in after you explicitly opt in.</p>`
       : '';
     const dobMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(m.dob || ''));
     const dobYearValue = dobMatch ? dobMatch[1] : '';
@@ -9005,8 +9005,8 @@
       </div>
       <div class="settings-block private-sync-settings">
         <h4>Private cloud sync <span class="optional">(optional)</span></h4>
-        <p class="account-note">Off by default. You only need to turn it on once. After that, Unbought sends changes automatically, and the Check sync status button is just a manual check. Your member ID, account details, pledge details, and waiting-list entry are sent to Supabase, where only you and the current rotating web-developer admins can read them. If you have also offered Web development, your member ID joins the automatic admin pool. No admins are active until more than seven web developers have opted in. The local Launch Coordinator label is not an admin seat, does not enter the web-developer pool, and does not change that consent rule. With sync on, filing or settling a report also sends only the reported member's local ID and an open/settled status; report text and evidence never leave this browser. Passwords are handled by Supabase Auth; nothing from local sign-in is uploaded.</p>
-        <p class="account-note" id="private-sync-status" role="status">${cloudEnabled ? 'Private sync is on.' : 'Private sync is off. Your private records stay in this browser.'}</p>
+        <p class="account-note">Off by default. You only need to turn it on once. After that, Unbought saves changes automatically. The "Check sync status" button only checks the connection. If you turn sync on, your member ID, account details, pledge details, and waiting-list entry are saved in your private cloud copy. Only you and the current rotating web-developer admins can read it. If you offered Web development, your member ID joins the admin pool. No web-developer admins are active until more than seven web developers have opted in. The Launch Coordinator label is not an admin seat and does not change this. If sync is on, filing or settling a report sends only the reported member's local ID and an open/settled status. Report text and evidence stay on this device.</p>
+        <p class="account-note" id="private-sync-status" role="status">${cloudEnabled ? 'Private sync is on.' : 'Private sync is off. Your private records stay on this device.'}</p>
         <div id="private-sync-setup"${cloudEnabled ? ' hidden' : ''}>
           <form class="account-form" data-private-signin-form>
             <div class="form-row">
@@ -9017,7 +9017,7 @@
               <div class="field">
                 <label for="private-sync-password">Cloud password <span class="required-mark" aria-hidden="true">*</span></label>
                 <input type="password" id="private-sync-password" name="password" autocomplete="new-password" minlength="8" required>
-                <p class="field-hint">Supabase Auth handles this password. Unbought never saves the password or a password hash on this device.</p>
+                <p class="field-hint">a separate sign-in handles this password. Unbought never saves the password or a password hash on this device.</p>
               </div>
             </div>
             <label class="checkbox"><input type="checkbox" name="privateSyncConsent" required> <span>I understand this sends my private details to Supabase, where only I and the current rotating admins can read them, and that a minimal report flag may be sent to pause an admin’s access.</span></label>
@@ -9738,7 +9738,7 @@
     }
     const group = getGroupById(id);
     if (!group) {
-      panel.innerHTML = `<section class="resume-card"><p class="eyebrow">Group profile</p><h2>Group not found</h2><p>This group is not saved in this browser. It may have been left, canceled, or created on another device.</p><a class="button button--outline" href="dashboard.html#social">Back to Friends &amp; Groups</a></section>`;
+      panel.innerHTML = `<section class="resume-card"><p class="eyebrow">Group profile</p><h2>Group not found</h2><p>This group is not saved on this device. It may have been left, canceled, or created on another device.</p><a class="button button--outline" href="dashboard.html#social">Back to Friends &amp; Groups</a></section>`;
       return;
     }
     const members = Array.isArray(group.members) ? group.members : [];
@@ -9870,7 +9870,7 @@
               <select id="group-admin-select" name="memberId" required>
                 ${eligible.map((member) => `<option value="${e(member.memberId)}">${e(member.name)}</option>`).join('')}
               </select>
-              <p class="field-hint">Recorded locally in this browser. Weekly seats still rotate; no invitation or account change is sent.</p>
+              <p class="field-hint">Recorded locally on this device. Weekly seats still rotate; no invitation or account change is sent.</p>
             </div>
             <div class="account-form-actions"><button type="submit" class="button button--primary button--small">Add admin locally</button></div>
           </form>`;
@@ -9900,7 +9900,7 @@
             <div class="field">
               <label for="group-post-picture">Picture <span class="optional">(optional)</span></label>
               <input type="file" id="group-post-picture" name="picture" accept="image/jpeg,image/png,image/webp,image/gif">
-              <p class="field-hint">Resized locally and kept only in this browser. Nothing is uploaded.</p>
+              <p class="field-hint">Resized locally and kept only on this device. Nothing is uploaded.</p>
             </div>
           </div>
           <div class="field">
@@ -9935,7 +9935,7 @@
         </dl>
         <p class="account-note"><strong>Basic Necessities:</strong> ${e(BASIC_NECESSITIES_NOTE)}</p>
         <p class="account-note"><strong>Alliances:</strong> ${e(ALLIANCE_COPY)} Working members vote on alliance terms and guidelines.</p>
-        <p class="account-note"><strong>Land and housing:</strong> Future land and housing plans are listed only on <a href="future.html">What’s to Come</a>. Nothing here is an offer or commitment, and nothing is transmitted from this prototype.</p>
+        <p class="account-note"><strong>Land and housing:</strong> Future land and housing plans are listed only on <a href="future.html">What’s to Come</a>. Nothing here is an offer or commitment, and nothing is transmitted from this beta.</p>
         ${SITE_PHASE >= 2 && business.enabled ? `<div class="group-business-details">
           <h4>Group business</h4>
           <p class="account-note">${business.brandChoice === 'unbought' ? 'This group records the Unbought Brand' : 'This group records its own brand'} for a collection of related services and goods. It creates industry inside a moneyless society: neighbors trade through mutual consent, not prices. Group brands arrive in Phase 2 on the vernal equinox, ${e(GROUP_BRAND_ROLLOUT_COPY)}.</p>
@@ -9947,12 +9947,12 @@
               business.coop.registration ? `Registration: ${e(business.coop.registration)}` : ''
             ].filter(Boolean).join(' · ')}</p>
             ${business.coop.notes ? `<p>${e(business.coop.notes)}</p>` : ''}
-            <p class="account-note">A co-op is optional and is formed legally outside Unbought. These details stay in this browser; nothing is filed or transmitted.</p>
+            <p class="account-note">A co-op is optional and is formed legally outside Unbought. These details stay on this device; nothing is filed or transmitted.</p>
           </div>` : ''}
           ${business.brandChoice === 'unbought' ? `<p class="account-note">Because this group chose the Unbought Brand, the Unbought legal guild and administrative guild will work with you to ensure safety. No request leaves this browser in the prototype.</p>` : `<p class="account-note">This group uses its own brand. Using the Unbought Brand is optional.</p>`}
         </div>` : ''}
       </div>
-      <p class="account-note">This is a local prototype group. Public group-card details are shared through Supabase when connected; member names, membership records, and the count stay in this browser, and no invitations were delivered.</p>
+      <p class="account-note">This is a local prototype group. Public group-card details are shared with other members when connected; member names, membership records, and the count stay on this device, and no invitations were delivered.</p>
     </section>`;
   }
 
@@ -9981,7 +9981,7 @@
         </div>
         <div class="dialog-content">
           <h2 id="group-settings-title">${e(groupDisplayLabel(group))}</h2>
-          <p class="dialog-note">Only current admins can change these details. Public group cards sync through Supabase; member lists, alliance records, and review settings stay on this device.</p>
+          <p class="dialog-note">Only current admins can change these details. Public group cards can be seen by other members. Member lists, alliance records, and review settings stay on this device.</p>
           <form class="account-form" data-group-settings-form data-group-id="${e(group.id)}">
             <fieldset class="field">
               <legend>Where this group meets</legend>
@@ -10038,7 +10038,7 @@
                 </div>
                 <fieldset class="field group-coop-fields">
                   <legend>Co-op legal information <span class="optional">(optional)</span></legend>
-                  <p class="field-hint">You are welcome to form a co-op legally and record its details here. Unbought does not form or register co-ops in this prototype.</p>
+                  <p class="field-hint">You are welcome to form a co-op legally and record its details here. Unbought does not form or register co-ops in this beta.</p>
                   <div class="field">
                     <label for="group-coop-legal-name">Legal name</label>
                     <input type="text" id="group-coop-legal-name" name="coopLegalName" maxlength="120" value="${e(business.coop.legalName)}">
@@ -10361,7 +10361,7 @@
       return `<div class="hour-review">
         <p class="account-note">The confirmed times differ, so three randomly drawn active members choose one of those times. Care circle, students, observers, and either party are excluded. Votes are anonymous: ballots show only the chosen time and reason, never the reviewer’s name. In this browser-only prototype the draw uses locally stored eligible neighbors; a live system would fill all three seats.</p>
         <ul class="review-seats">${seats}</ul>
-        ${panel.length < HOUR_REVIEWER_COUNT ? `<p class="field-hint">Only ${panel.length} eligible neighbor${panel.length === 1 ? '' : 's'} in this browser. The remaining ${HOUR_REVIEWER_COUNT - panel.length} seat${HOUR_REVIEWER_COUNT - panel.length === 1 ? '' : 's'} wait for a live draw.</p>` : ''}
+        ${panel.length < HOUR_REVIEWER_COUNT ? `<p class="field-hint">Only ${panel.length} eligible neighbor${panel.length === 1 ? '' : 's'} on this device. The remaining ${HOUR_REVIEWER_COUNT - panel.length} seat${HOUR_REVIEWER_COUNT - panel.length === 1 ? '' : 's'} wait for a live draw.</p>` : ''}
         ${mySeat && role === 'none' && !alreadyVoted ? `<form class="account-form hour-vote-form" data-hour-vote data-id="${e(request.id)}">
           <div class="form-grid">
             <div class="field"><label for="vote-hours-${e(domId(request.id))}">Confirmed time to log</label>
@@ -10410,7 +10410,7 @@
     panel.innerHTML = `<section class="account-card">
       <p class="eyebrow">Exchanges</p>
       <h3>Confirm the work and the agreed time</h3>
-      <p class="account-note">No one can add hours unilaterally. The worker and the receiver each choose the same agreed time from fixed options; matching confirmations log it. If the choices differ, evidence goes to a three-member review, and the reviewers choose one of the confirmed times. Nothing is typed into an hours counter. This is stored in this browser only.</p>
+      <p class="account-note">No one can add hours unilaterally. The worker and the receiver each choose the same agreed time from fixed options; matching confirmations log it. If the choices differ, evidence goes to a three-member review, and the reviewers choose one of the confirmed times. Nothing is typed into an hours counter. This is stored on this device only.</p>
       <div class="account-block">
         <h4>Awaiting mutual confirmation</h4>
         ${pending.length ? `<ul class="exchange-list">${pending.map(itemMarkup).join('')}</ul>` : '<p class="account-note">No exchanges are waiting for confirmation.</p>'}
@@ -10554,7 +10554,7 @@
             <h3 id="commons-title">Everything you can take part in</h3>
           </div>
           <div>
-            <p class="commons-intro-copy">Pick a doorway from the menu, or use these shortcuts. Public listings and community posts are shared through Supabase when connected; private notes, messages, and records stay in this browser.</p>
+            <p class="commons-intro-copy">Pick a doorway from the menu, or use these shortcuts. Public listings and community posts are shared with other members when connected; private notes, messages, and records stay on this device.</p>
             <button type="button" class="button button--ghost button--small" data-open-member-guide>How to use Unbought</button>
           </div>
         </div>
@@ -11570,7 +11570,7 @@
       state.pledge.group = getMemberGroups().map(groupDisplayLabel).filter(Boolean).join(', ');
     }
     addNotification('social', `${title}: ${groupDisplayLabel(group)}`,
-      'Changed locally in this browser. No other account, invitation, or device was changed.',
+      'Changed locally on this device. No other account, invitation, or device was changed.',
       { tab: 'social', sourceId: group.id });
     saveState();
     renderSocial();
@@ -11930,14 +11930,14 @@
       });
       request.status = 'accepted';
       addNotification('social', `Friend request accepted: ${request.name}`,
-        'Accepted locally in this prototype. No other account or device was changed.',
+        'Accepted locally in this beta. No other account or device was changed.',
         { tab: 'social', sourceId: request.id, memberId: request.memberId });
       announce(`${request.name} was added to your local friend list.`);
       showToast('Friend added locally. No invitation was sent.', false);
     } else {
       request.status = 'declined';
       addNotification('social', `Friend request declined: ${request.name}`,
-        'Declined locally in this prototype. No other account or device was notified.',
+        'Declined locally in this beta. No other account or device was notified.',
         { tab: 'social', sourceId: request.id, memberId: request.memberId });
       announce(`${request.name}'s friend request was declined locally.`);
       showToast('Request declined locally. Nothing was sent.', false);
@@ -12061,7 +12061,7 @@
             <div class="field">
               <label for="social-picture">Picture <span class="optional">(optional)</span></label>
               <input type="file" id="social-picture" name="picture" accept="image/jpeg,image/png,image/webp,image/gif">
-              <p class="field-hint">Resized locally and kept only in this browser. Nothing is uploaded.</p>
+              <p class="field-hint">Resized locally and kept only on this device. Nothing is uploaded.</p>
             </div>
           </div>
           <button type="submit" class="button button--primary button--small">Record chat draft</button>
@@ -12129,7 +12129,7 @@
     panel.innerHTML = `<section class="account-card">
       <p class="eyebrow">Suggestion box</p>
       <h3>Help shape the commons</h3>
-      <p class="account-note">Ideas, concerns, and improvements are welcome. This prototype stores suggestions locally only—nothing is sent to a coordinator.</p>
+      <p class="account-note">Ideas, concerns, and improvements are welcome. This site stores suggestions locally only—nothing is sent to a coordinator.</p>
       <form class="account-form" data-suggestion-form>
         <div class="field">
           <label for="suggestion-category">Category</label>
@@ -12208,7 +12208,7 @@
         event.preventDefault();
         showConfirm({
           title: 'Turn off private sync?',
-          message: 'This signs you out of private sync and stops future uploads. Your private copy in Supabase stays unless you choose “Delete my cloud copy.” Your details remain in this browser.',
+          message: 'This signs you out of private sync and stops future uploads. Your private copy in Supabase stays unless you choose “Delete my cloud copy.” Your details remain on this device.',
           confirmLabel: 'Turn off sync',
           tone: 'danger',
           onConfirm: () => {
@@ -12227,7 +12227,7 @@
         event.preventDefault();
         showConfirm({
           title: 'Delete your private cloud copy?',
-          message: 'This permanently removes your member record, waiting-list entry, and web-developer pool row from Supabase, then turns off private sync. Your local records stay in this browser. This cannot be undone.',
+          message: 'This permanently removes your private cloud copy (member record, waiting-list entry, and web-developer pool row), then turns off private sync. Your local records stay on this device. This cannot be undone.',
           confirmLabel: 'Delete cloud copy',
           tone: 'danger',
           onConfirm: () => {
@@ -12488,7 +12488,7 @@
         saveState();
         renderExchanges();
         announce('Evidence note attached locally.');
-        showToast('Evidence note saved in this browser.', false);
+        showToast('Evidence note saved on this device.', false);
         return;
       }
 
@@ -12560,8 +12560,8 @@
         saveState();
         refreshSettingsPanel('[data-pledge-form] button[type="submit"]');
         announce(monthlyHours === 'care'
-          ? `${getCareAccessLabel(state.pledge)} was saved in this browser.`
-          : `Your monthly pledge of ${monthlyHours} hours was saved in this browser. Your first month starts again after leaving the Care Circle.`);
+          ? `${getCareAccessLabel(state.pledge)} was saved on this device.`
+          : `Your monthly pledge of ${monthlyHours} hours was saved on this device. Your first month starts again after leaving the Care Circle.`);
         showToast('Pledge saved locally.', false);
         return;
       }
@@ -12751,7 +12751,7 @@
         renderSharedMemberViews();
         renderVolunteerStatus();
         renderAccountability();
-        announce('Your identity and contact details were saved in this browser.');
+        announce('Your identity and contact details were saved on this device.');
         showToast('Account details saved locally.', false);
       } else if (form.matches('[data-settings-form]')) {
         event.preventDefault();
@@ -12762,7 +12762,7 @@
         saveState();
         refreshSettingsPanel('[data-settings-form] button[type="submit"]');
         renderDashboardGate();
-        announce('Your settings were saved in this browser.');
+        announce('Your settings were saved on this device.');
         showToast('Settings saved locally.', false);
       } else if (form.matches('[data-community-channel-form]')) {
         event.preventDefault();
@@ -12969,7 +12969,7 @@
         form.reset();
         announce(mode === 'email'
           ? 'Your email draft opened. Review it in your mail app before sending.'
-          : 'Your message was recorded in this browser.');
+          : 'Your message was recorded on this device.');
         showToast(mode === 'email' ? 'Email draft opened.' : 'Message recorded locally.', false);
       } else if (form.matches('[data-group-form]')) {
         event.preventDefault();
@@ -13086,7 +13086,7 @@
         saveState();
         renderSuggestions();
         form.reset();
-        announce('Your suggestion was submitted in this browser.');
+        announce('Your suggestion was submitted on this device.');
         showToast('Suggestion saved locally.', false);
       }
     });
@@ -13332,7 +13332,7 @@
       policeReferral: isCriminal ? {
         createdAt: now.toISOString(),
         status: 'referral_recorded',
-        note: 'Recorded as a police referral for investigation under local and federal law. This prototype does not contact authorities.'
+        note: 'Recorded as a police referral for investigation under local and federal law. This site does not contact authorities.'
       } : null
     };
 
@@ -13378,7 +13378,7 @@
         </div>
         <div class="dialog-content">
           <h2 id="report-dialog-title">Report a concern</h2>
-          <p id="report-dialog-intro">This report is tied to your member record. The person is carried over from the listing, message, or profile where you opened this form—you do not type their name. Report text and evidence stay in this browser; if optional private sync is on, only the reported member's local ID and an open/settled status are sent.</p>
+          <p id="report-dialog-intro">This report is tied to your member record. The person is carried over from the listing, message, or profile where you opened this form—you do not type their name. Report text and evidence stay on this device; if optional private sync is on, only the reported member's local ID and an open/settled status are sent.</p>
           <p class="dialog-note" data-report-context-summary role="status"></p>
           <p class="dialog-note" data-report-admin-note hidden>Temporary admin review: evidence is required, and an impartial member review follows the response period. Criminal matters are never decided by member vote.</p>
           <form class="account-form report-form" data-report-form>
@@ -13734,7 +13734,7 @@
         <div class="field">
           <label for="comment-${e(domId(report.id))}">Add a comment <span class="required-mark" aria-hidden="true">*</span></label>
           <textarea id="comment-${e(domId(report.id))}" name="text" rows="2" maxlength="800" required placeholder="Share your view on this matter. Recorded locally with your name."></textarea>
-          <p class="field-hint">Comments are named and stored in this browser only. Up to 800 characters.</p>
+          <p class="field-hint">Comments are named and stored on this device only. Up to 800 characters.</p>
         </div>
         <button type="submit" class="button button--outline button--small">Post comment</button>
       </form>
@@ -13744,7 +13744,7 @@
   function renderResponseForm(report, e) {
     const id = e(domId(report.id));
     return `<form class="account-form response-form" data-response-form data-id="${e(report.id)}">
-      <p class="account-note">You are the reported member. You may plead guilty or not guilty, explain why if you choose, and add links to evidence. In a live system this would accept direct video, audio, and image uploads; this prototype records links and text only. The person reporting can attach local evidence in the report form; nothing is transmitted.</p>
+      <p class="account-note">You are the reported member. You may plead guilty or not guilty, explain why if you choose, and add links to evidence. In a live system this would accept direct video, audio, and image uploads; this local records links and text only. The person reporting can attach local evidence in the report form; nothing is transmitted.</p>
       <fieldset class="vote-fieldset"><legend>1. Your plea</legend>
         <label class="radio-choice"><input type="radio" name="plea" value="guilty" required> Guilty</label>
         <label class="radio-choice"><input type="radio" name="plea" value="not_guilty" required> Not guilty</label>
@@ -13794,7 +13794,7 @@
         <div class="case-item-head"><strong>Re-pledge by ${e(review.applicantName || 'a member')}</strong><span class="case-status">${e(review.status === 'pending' ? `Pending · ${votes.length}/${PLEDGE_REVIEWER_COUNT}` : review.status)}</span></div>
         <p class="contribution-meta">Submitted ${e(formatDate(review.createdAt))}${review.resolvedAt ? ` · resolved ${e(formatDate(review.resolvedAt))}` : ''}</p>
         <ul class="review-seats">${seatMarkup}</ul>
-        ${panelSeats.length < PLEDGE_REVIEWER_COUNT ? `<p class="field-hint">Only ${panelSeats.length} eligible active neighbor${panelSeats.length === 1 ? '' : 's'} are stored in this browser. The remaining ${PLEDGE_REVIEWER_COUNT - panelSeats.length} seat${PLEDGE_REVIEWER_COUNT - panelSeats.length === 1 ? '' : 's'} wait for a live draw.</p>` : ''}
+        ${panelSeats.length < PLEDGE_REVIEWER_COUNT ? `<p class="field-hint">Only ${panelSeats.length} eligible active neighbor${panelSeats.length === 1 ? '' : 's'} are stored on this device. The remaining ${PLEDGE_REVIEWER_COUNT - panelSeats.length} seat${PLEDGE_REVIEWER_COUNT - panelSeats.length === 1 ? '' : 's'} wait for a live draw.</p>` : ''}
         ${review.status === 'pending' && mySeatIndex >= 0 && !alreadyVoted ? `<form class="account-form pledge-review-vote-form" data-pledge-review-vote data-id="${e(review.id)}">
           <fieldset><legend>Should this re-pledge be accepted?</legend>
             <label class="checkbox"><input type="radio" name="approve" value="approve" required> <span>Approve</span></label>
@@ -13839,7 +13839,7 @@
     let html = `<section class="account-card accountability-card" aria-labelledby="accountability-title">
       <p class="eyebrow">Member dashboard · Safety</p>
       <h3 id="accountability-title">Safety &amp; accountability</h3>
-      <p class="account-note">Members file reports tied to their own member record; the person being reported is taken from the interaction, not typed by the reporter. In this prototype, authorities are not contacted and criminal matters are not decided by member vote; the review board is only a local, consent-based model, not a legal process. For non-criminal matters, the reported member gets ${RESPONSE_DAYS} days to gather evidence and plead guilty or not guilty with an explanation and multimedia links. Then all members get ${VOTING_DAYS} days to read the complete case file, comment, and vote on guilt, on the reflection period if guilty, and on a reason for their vote. Everything is visible on this dashboard. The case file, evidence, votes, and comments stay in this browser. With optional private sync on, only the reported member's local ID and an open/settled status leave the device; no report text or evidence is sent.</p>`;
+      <p class="account-note">Members file reports tied to their own member record; the person being reported is taken from the interaction, not typed by the reporter. In this prototype, authorities are not contacted and criminal matters are not decided by member vote; the review board is only a local, consent-based model, not a legal process. For non-criminal matters, the reported member gets ${RESPONSE_DAYS} days to gather evidence and plead guilty or not guilty with an explanation and multimedia links. Then all members get ${VOTING_DAYS} days to read the complete case file, comment, and vote on guilt, on the reflection period if guilty, and on a reason for their vote. Everything is visible on this dashboard. The case file, evidence, votes, and comments stay on this device. With optional private sync on, only the reported member's local ID and an open/settled status leave the device; no report text or evidence is sent.</p>`;
 
     if (restriction) {
       const complete = isRestrictionComplete(restriction);
@@ -13875,7 +13875,7 @@
 
     html += `<div class="account-block"><h4>Your reports</h4>`;
     if (!mine.length) {
-      html += `<p class="account-note">You have not filed a report in this browser.</p>`;
+      html += `<p class="account-note">You have not filed a report on this device.</p>`;
     } else {
       html += `<ul class="case-list">`;
       mine.forEach((report) => {
@@ -13884,7 +13884,7 @@
           <div class="case-item-head"><strong>${e(report.typeLabel || report.type)}</strong><span class="case-status ${isCriminal ? 'case-status--criminal' : ''}">${e(reportStatusLabel(report.status))}</span></div>
           <p class="contribution-meta">${e(formatDate(report.createdAt))} · ${e(getReportContextSummary(report))}${report.id ? ' · ' + e(report.id) : ''}</p>
           <details><summary>What was reported</summary><p>${e(report.description)}</p></details>
-          ${isCriminal ? `<p class="case-referral"><strong>Police referral recorded.</strong> ${e(report.policeReferral && report.policeReferral.note ? report.policeReferral.note : 'In a live system this would be sent to local police for investigation. This prototype does not contact authorities.')}</p>` : ''}
+          ${isCriminal ? `<p class="case-referral"><strong>Police referral recorded.</strong> ${e(report.policeReferral && report.policeReferral.note ? report.policeReferral.note : 'In a live system this would be sent to local police for investigation. This site does not contact authorities.')}</p>` : ''}
         </li>`;
       });
       html += `</ul>`;
@@ -14740,7 +14740,7 @@
           && hashPassword(password, item.salt) === item.passwordHash);
 
         if (!credential) {
-          const message = 'That username or password does not match a sign-in stored in this browser.';
+          const message = 'That username or password does not match a sign-in stored on this device.';
           if (errorBox) {
             errorBox.textContent = message;
             errorBox.hidden = false;
@@ -14966,7 +14966,7 @@
 
         <div class="panel-actions">
           <button class="button button--primary" type="submit">Request Welcome &amp; Care Circle chat <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-chat"></use></svg></button>
-          <p class="panel-note">This prototype stores only what you enter here. No medical or diagnostic information is requested.</p>
+          <p class="panel-note">This site stores only what you enter here. No medical or diagnostic information is requested.</p>
         </div>
       </form>
     `,
@@ -15118,7 +15118,7 @@
           const hours = savedDetails.hours || '0';
           message = `Contributor track saved. You pledged ${hours} hour${Number(hours) === 1 ? '' : 's'} per week in ${hasOwn(PILLARS, savedDetails.pillar) ? PILLARS[savedDetails.pillar].label : 'the community'}.`;
         } else if (track === 'apprentice') {
-          message = 'Apprentice track saved. Your guild preference is stored in this browser.';
+          message = 'Apprentice track saved. Your guild preference is stored on this device.';
         } else if (track === 'care') {
           message = 'Welcome & Care Circle request saved locally. No diagnosis or medical information was requested.';
         } else if (track === 'observer') {
@@ -15730,10 +15730,10 @@
       const status = document.getElementById('land-inquiry-status');
       if (status) {
         status.textContent = type === 'land'
-          ? 'Your land or building inquiry is saved in this browser. A land-circle host would follow up in a real deployment.'
+          ? 'Your land or building inquiry is saved on this device. A land-circle host would follow up in a real deployment.'
           : type === 'question'
-            ? 'Your question is saved in this browser. A land-circle host would follow up in a real deployment.'
-            : 'Your housing waitlist inquiry is saved in this browser. This is a planning-stage prototype, not a housing offer.';
+            ? 'Your question is saved on this device. A land-circle host would follow up in a real deployment.'
+            : 'Your housing waitlist inquiry is saved on this device. This is a planning-stage prototype, not a housing offer.';
       }
 
       showToast('Inquiry saved locally. Nothing was transmitted.', false);
@@ -15798,7 +15798,7 @@
     resetButton.addEventListener('click', () => {
       showConfirm({
         title: 'Clear this browser\'s demo data',
-        message: 'This removes your pledge and membership, account credentials, track, listings and listing comments, requests, inquiries, local contributions, volunteer offers, reports and votes, notifications, friends, groups, social chat drafts, messages, suggestions, waiting-list entry, and settings from this browser. It cannot be undone. If private sync was on, this signs you out and clears its session here, but it does not delete your private cloud copy; use “Delete my cloud copy” in Settings first. Public listings and community posts already shared through Supabase are not affected; this prototype has no public-post delete tool.',
+        message: 'This removes your pledge and membership, account credentials, track, listings and listing comments, requests, inquiries, local contributions, volunteer offers, reports and votes, notifications, friends, groups, social chat drafts, messages, suggestions, waiting-list entry, and settings from this browser. It cannot be undone. If private sync was on, this signs you out and clears its session here, but it does not delete your private cloud copy; use “Delete my cloud copy” in Settings first. Public listings and community posts already shared with other members are not affected; this prototype has no public-post delete tool.',
         confirmLabel: 'Clear browser data',
         tone: 'danger',
         onConfirm: async () => {
@@ -15852,7 +15852,7 @@
           renderAuthUi();
 
           const postStatus = document.getElementById('post-status');
-          if (postStatus) postStatus.textContent = 'For pledged members. Public listing details are shared through Supabase when connected; photos, comments, and private details stay on this device.';
+          if (postStatus) postStatus.textContent = 'For pledged members. Public listing details can be seen by other members when shared. Photos, comments, and private details stay on this device.';
 
           const landStatus = document.getElementById('land-inquiry-status');
           if (landStatus) landStatus.textContent = '';
@@ -15860,7 +15860,7 @@
           document.dispatchEvent(new CustomEvent('unbought:reset'));
 
           resetButton.focus({ preventScroll: true });
-          announce('All local demo data has been cleared. Public posts already shared through Supabase are unchanged.');
+          announce('All local demo data has been cleared. Public posts already shared with other members are unchanged.');
           showToast('Local demo data cleared. Public posts unchanged.', false);
         }
       });
