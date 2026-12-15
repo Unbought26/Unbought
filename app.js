@@ -753,6 +753,7 @@
     bias: { label: 'Bias, discrimination, or hateful conduct', route: 'board' },
     exploitation: { label: 'Exploitation of the commons or members', route: 'board' },
     safety: { label: 'Unsafe conduct in a shared space or project', route: 'board' },
+    poa_misuse: { label: 'Power of attorney misuse (used for someone other than the person cared for)', route: 'board' },
     'other-board': { label: 'Other concern that is not a crime', route: 'board' },
     assault: { label: 'Assault or threat of violence', route: 'criminal' },
     theft: { label: 'Theft, fraud, or property crime', route: 'criminal' },
@@ -3433,6 +3434,11 @@
 
   function allReports() {
     return Array.isArray(state.reports) ? state.reports : [];
+  }
+
+  function hasOpenPoaMisuseFlag(memberId) {
+    if (!memberId) return false;
+    return allReports().some((r) => r && r.respondentMemberId === memberId && r.reportType === 'poa_misuse' && r.status !== 'settled');
   }
 
   function getMemberReports() {
@@ -9446,8 +9452,10 @@
     ];
     const selfId = state.pledge && state.pledge.memberId ? state.pledge.memberId : '';
     const canReport = isMember() && other && member.memberId !== selfId;
+    const poaFlag = hasOpenPoaMisuseFlag(member.memberId);
 
     return `<section class="resume-card profile-themed" style="${e(profileThemeStyle(getProfileTheme(member, 'public')))}" aria-labelledby="resume-name">
+      ${poaFlag ? '<p class="review-flag" role="status"><strong>Flag:</strong> This account has an open power-of-attorney misuse report. Use extra care and only work with the person being cared for.</p>' : ''}
       <div class="resume-head">
         ${resume.picture ? `<img class="resume-photo" src="${e(resume.picture)}" alt="${e(resume.displayName || 'Member')}'s profile picture">` : ''}
         <div>

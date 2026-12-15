@@ -10099,3 +10099,6 @@ body[data-directory-scope="goods"] .product-card .listing-title:hover {
     width: 100%;
   }
 }
+
+/* POA/report flag */
+.review-flag{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0c36a;color:#6a3d00;font-size:.95rem;}
