@@ -2454,19 +2454,6 @@
     });
 
     const topButton = document.getElementById('signin-top');
-    let headerSignout = document.getElementById('header-signout');
-    if (!headerSignout && signedIn) {
-      const headerCta = document.querySelector('.nav-cta, [data-auth-cta]');
-      if (headerCta && headerCta.parentElement) {
-        headerSignout = document.createElement('button');
-        headerSignout.className = 'icon-button header-signout';
-        headerSignout.id = 'header-signout';
-        headerSignout.type = 'button';
-        headerSignout.title = 'Sign out';
-        headerSignout.innerHTML = '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"></use></svg><span class="sr-only">Sign out</span>';
-        headerCta.parentElement.appendChild(headerSignout);
-      }
-    }
     const form = document.getElementById('pledge-form');
     const signinTriggers = document.querySelectorAll('[data-signin-trigger]');
     const signedPanel = document.getElementById('pledge-already-signed');
@@ -2488,10 +2475,6 @@
     if (signedPanel) signedPanel.hidden = !signedIn;
     if (dashboardLink) dashboardLink.hidden = !signedIn;
     if (signoutButton) signoutButton.hidden = !signedIn;
-    if (headerSignout) {
-      headerSignout.hidden = !signedIn;
-      headerSignout.setAttribute('aria-label', `Sign out of ${state.pledge ? state.pledge.name : 'this browser'}`);
-    }
     if (alreadyName && signedIn) alreadyName.textContent = `Signed in as ${state.pledge.name}`;
   }
 
@@ -8757,7 +8740,10 @@ const dialog = document.createElement('dialog');
           <h3>Account &amp; preferences</h3>
           <p class="account-subtitle">Edit what neighbors see, choose what stays private, and set how this beta behaves on this device.</p>
         </div>
-        <a class="button button--outline button--small" href="profile.html">View member profile</a>
+        <div class="account-head-actions">
+          <a class="button button--outline button--small" href="profile.html">View member profile</a>
+          <button class="button button--ghost button--small" type="button" data-settings-signout>Sign out</button>
+        </div>
       </header>
       ${notice}
       ${renderMemberLabelsHtml(m)}
@@ -14798,7 +14784,7 @@ const dialog = document.createElement('dialog');
     };
     if (signout) signout.addEventListener('click', handleSignout);
     document.addEventListener('click', (event) => {
-      if (!event.target.closest('#header-signout')) return;
+      if (!event.target.closest('[data-settings-signout]')) return;
       event.preventDefault();
       void handleSignout();
     });
