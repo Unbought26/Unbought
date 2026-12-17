@@ -10141,6 +10141,13 @@ body[data-directory-scope="goods"] .product-card .listing-title:hover {
 .dialog--member-guide .guide-preference{padding:.5rem 0 0;border-top:0;}
 .dialog--member-guide .guide-actions{border-top:1px solid var(--line,#d8e2d7);padding-top:.65rem;}
 .dialog--member-guide .guide-swipe-hint{display:none;}
+.dialog--member-guide .guide-nav{display:inline-flex;align-items:center;gap:.45rem;}
+.dialog--member-guide .guide-arrow{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;flex:0 0 auto;border-radius:999px;
+  background:rgba(255,255,255,.22);font-size:1.05rem;font-weight:700;line-height:1;
+}
+.dialog--member-guide [data-guide-prev].guide-nav .guide-arrow{background:rgba(31,58,95,.08);color:#1f3a5f;}
 @media (max-width:640px){
   .dialog--member-guide .guide-slide-card{min-height:240px;padding:.85rem;}
   .dialog--member-guide .guide-top h2{font-size:1.25rem;}
