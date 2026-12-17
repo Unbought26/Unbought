@@ -83,7 +83,7 @@
           <h1 id="pledge-page-title">The Pledge.</h1>
           <p class="pledge-intro-lede">In a world where we have monetized survival, mass production, and AI, should we be asking why representative currency gets to dictate our morals and work-life balance? When the job market is drastically insufficient to support the cost of living countrywide, shouldn’t we wonder whether there is a better way? A moneyless society won’t fix every problem. But if it makes the world better, or even just solves some of our problems, isn’t it worth giving it a shot?</p>
           <p class="pledge-intro-lede pledge-intro-pledge">I take the pledge to try a different kind of system. To cut the corporate fuel that drives cortisol spikes in every home. To cooperate and build a sense of social responsibility so we can ALL thrive. To turn back to the village and get in touch with my human nature.</p>
-          <p class="pledge-intro-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-shield"></use></svg> Free beta: this account stays on this device. Your username and local password are never uploaded. Do not reuse a real password. If you choose private sync later, it uses a separate sign-in. Messages, report text, and evidence stay on this device.</p>
+          <p class="pledge-intro-note"><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-shield"></use></svg> <strong>Privacy:</strong> Your account stays on this device unless you turn on optional private sync in Settings. Your local password is never uploaded. Public posts are visible to other members. Messages, report text, and evidence stay on this device.</p>
         </div>
 
         <div class="pledge-signin-panel">
@@ -94,7 +94,7 @@
             <span data-auth-label>Sign in</span> <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"></use></svg>
           </button>
           <a class="text-link" id="pledge-to-dashboard-link" href="dashboard.html" hidden>Go straight to your dashboard <svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"></use></svg></a>
-          <p class="form-hint">Your local account lives only on this device. Private sync uses a separate sign-in if you choose it.</p>
+          <p class="form-hint">Browse without an account. Posting, requesting, and messaging need membership (18+).</p>
         </div>
       </div>
     </section>
@@ -104,11 +104,14 @@
          ============================================================ -->
     <section class="section section--tint" id="test-prototype" aria-labelledby="test-prototype-title">
       <div class="container">
-        <div class="section-head">
-          <p class="eyebrow"><span class="badge badge--soft">Beta walkthrough</span> Try the open beta</p>
-          <h2 id="test-prototype-title">How to try the beta</h2>
-          <p>Public posts can be seen by other members. Private details stay on this device unless you choose private sync. These steps help you try the beta, then clear your data when you are done.</p>
-        </div>
+        <details class="beta-walkthrough">
+          <summary class="beta-walkthrough-summary">
+            <span class="eyebrow"><span class="badge badge--soft">Beta walkthrough</span> Try the open beta</span>
+            <span class="beta-walkthrough-title" id="test-prototype-title">How to try the beta (4 quick steps)</span>
+          </summary>
+          <div class="section-head">
+            <p>Public posts can be seen by other members. Private details stay on this device unless you choose private sync. These steps help you try the beta, then clear your data when you are done.</p>
+          </div>
 
         <div class="walkthrough-steps walkthrough-steps--four">
           <article class="walkthrough-step">
@@ -140,6 +143,7 @@
             </div>
           </article>
         </div>
+        </details>
       </div>
     </section>
 
@@ -240,7 +244,11 @@
             <p class="eyebrow">What taking the pledge means</p>
             <h3>Take the Pledge to join the commons.</h3>
             <p>Taking the pledge means showing up as a neighbor, not a customer: offer what you can, ask for what you need without shame, respect every boundary, and help keep this commons free from profit and gatekeeping. You can browse without an account. Posting, requesting, messaging, and using your dashboard require membership. Your pledge and private details stay on this device unless you choose private sync in Settings. Public posts can be seen by other members. You can withdraw at any time.</p>
-            <p class="phase-minimum-note"><strong>Phase 1 minimum:</strong> joining asks for a pledge of at least 4 hours per month (about 1 hour per week). After a group has 20 active working members, the first month is probationary: one week of confirmed hours unlocks member tools, and a pledge does not freeze during probation. After that, a pledge freezes only after a full week with no confirmed work while this month's hours are still short; confirmed work resets the week. We cannot offer housing yet, so the ask is intentionally small. While frozen, only offering labor stays available until the pledged hours are completed. More than 30 days frozen makes you an Observer, and a re-pledge needs three active-member approvals. Members who cannot work can check the Care Circle box in the form and have no labor obligation; the Care Circle button is also offered whenever a pledge is frozen.</p>
+            <p class="phase-minimum-note"><strong>Phase 1 minimum:</strong> Joining asks for a pledge of at least <strong>4 hours per month</strong> (about 1 hour per week). If you cannot work due to disability, illness, or capacity, check the Care Circle box in the form for full access with no labor obligation.</p>
+            <details class="phase-minimum-details">
+              <summary>How hours and probation work</summary>
+              <p>After a group has 20 active working members, the first month is probationary: one week of confirmed hours unlocks member tools, and a pledge does not freeze during probation. After that, a pledge freezes only after a full week with no confirmed work while this month's hours are still short; confirmed work resets the week. While frozen, only offering labor stays available until the pledged hours are completed. More than 30 days frozen makes you an Observer (limited/read-only), and a re-pledge needs three active-member approvals. Care Circle members with no labor obligation are not frozen for missed hours.</p>
+            </details>
             <ul class="signature-notes">
               <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-shield"></use></svg> Membership stored on this device</li>
               <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-people"></use></svg> Manage your track, requests, and neighbor communication</li>
@@ -491,7 +499,7 @@
 
             <div class="form-row">
               <div class="field field--on-blue">
-                <label for="pledge-location">General location <span class="required-mark" aria-hidden="true">*</span></label>
+                <label for="pledge-location">Public profile location <span class="required-mark" aria-hidden="true">*</span></label>
                 <input type="text" id="pledge-location" name="location" autocomplete="address-level2" maxlength="80" required placeholder="Mount Pocono, PA, or “online”">
               </div>
               <div class="field field--on-blue">

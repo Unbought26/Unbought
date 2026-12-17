@@ -10108,3 +10108,12 @@ body[data-directory-scope="goods"] .product-card .listing-title:hover {
 .beta-start-card .section-intro{margin:0 0 12px;}
 .beta-start-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;}
 .beta-start-note{margin:0;color:#445;font-size:.95rem;}
+
+.beta-walkthrough{border:1px solid #d9e2ef;border-radius:12px;padding:14px 16px;background:#fff;}
+.beta-walkthrough-summary{cursor:pointer;list-style:none;display:flex;flex-direction:column;gap:6px;}
+.beta-walkthrough-summary::-webkit-details-marker{display:none;}
+.beta-walkthrough-title{font-size:1.1rem;font-weight:700;color:#1f365f;}
+.beta-walkthrough[open] .beta-walkthrough-summary{margin-bottom:10px;}
+.phase-minimum-details{margin-top:8px;}
+.phase-minimum-details summary{cursor:pointer;font-weight:600;color:#1f4b99;}
+.phase-minimum-details p{margin:8px 0 0;}
