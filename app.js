@@ -132,7 +132,7 @@
       label: 'Nov 13, 2026',
       tag: 'Community',
       title: 'Guidelines keep consent at the center',
-      body: 'The Ten Consent Commandments set the tone: clear agreement, honest scope, and the right to stop. Concerns move through local review, care-circle support where it fits, and community decisions that never treat one person as judge and jury. Basic necessities stay protected.'
+      body: 'The Community Consent Commandments set the tone: clear agreement, honest scope, and the right to stop. Concerns move through local review, care-circle support where it fits, and community decisions that never treat one person as judge and jury. Basic necessities stay protected.'
     },
     {
       date: '2026-11-12',
