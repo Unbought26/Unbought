@@ -10102,3 +10102,9 @@ body[data-directory-scope="goods"] .product-card .listing-title:hover {
 
 /* POA/report flag */
 .review-flag{margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f0c36a;color:#6a3d00;font-size:.95rem;}
+
+.beta-start-card{background:#f7faf7;border:1px solid #d7e6d8;border-radius:14px;padding:20px;margin:0 0 20px;}
+.beta-start-card h2{margin:.25rem 0 .5rem;}
+.beta-start-card .section-intro{margin:0 0 12px;}
+.beta-start-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px;}
+.beta-start-note{margin:0;color:#445;font-size:.95rem;}
