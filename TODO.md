@@ -7,3 +7,8 @@
 - [x] Confirm and align the exact minimum work-hour rule wording ("4 hours per month (about 1 hour per week)" is consistent across active pages).
 - [x] Keep the future paid/non-member Observer option on uture.html only (not active beta) until the donation fund exists.
 - [ ] Test key flows on the live beta (sign up/sign in, post Free Labor/Free Stuff, request, group join/chat, report flow, private sync on/off).
+
+- [ ] Report flow modals (restorative):
+  - When a person is reported, show them a modal explaining the community guideline they are accused of violating, what it means, and why it exists (protect consent/community safety).
+  - If the report is confirmed by review (not denied), show a follow-up modal restating the guideline and giving a clear, supportive guide for repair/redemption (how to make it right now, and how to reshape perspective for a currencyless/consent-based community).
+  - Include concrete examples (e.g., offering an item that is not as described violates consent/honesty; repair by giving the actual item or clearly correcting the offer, and explain impact on trust/community well-being).
