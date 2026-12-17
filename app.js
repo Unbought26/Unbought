@@ -2459,10 +2459,11 @@
       const headerCta = document.querySelector('.nav-cta, [data-auth-cta]');
       if (headerCta && headerCta.parentElement) {
         headerSignout = document.createElement('button');
-        headerSignout.className = 'button button--ghost button--small header-signout';
+        headerSignout.className = 'icon-button header-signout';
         headerSignout.id = 'header-signout';
         headerSignout.type = 'button';
-        headerSignout.textContent = 'Sign out';
+        headerSignout.title = 'Sign out';
+        headerSignout.innerHTML = '<svg class="icon" aria-hidden="true" focusable="false"><use href="#icon-arrow"></use></svg><span class="sr-only">Sign out</span>';
         headerCta.parentElement.appendChild(headerSignout);
       }
     }
