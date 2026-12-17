@@ -11,4 +11,4 @@
 - [ ] Report flow modals (restorative):
   - When a person is reported, show them a modal explaining the community guideline they are accused of violating, what it means, and why it exists (protect consent/community safety).
   - If the report is confirmed by review (not denied), show a follow-up modal restating the guideline and giving a clear, supportive guide for repair/redemption (how to make it right now, and how to reshape perspective for a currencyless/consent-based community).
-  - Include concrete examples (e.g., offering an item that is not as described violates consent/honesty; repair by giving the actual item or clearly correcting the offer, and explain impact on trust/community well-being).
+  - Include concrete examples (e.g., agreeing to give an item but misrepresenting it / not giving what was promised violates consent and honesty; this safeguards against lying. Repair by giving the actual item or clearly correcting the offer, and explain impact on trust/community well-being).
