@@ -10120,3 +10120,29 @@ body[data-directory-scope="goods"] .product-card .listing-title:hover {
 
 .phase-minimum-details--visible{margin-top:10px;}
 .phase-minimum-details--visible h4{margin:0 0 6px;font-size:1rem;}
+
+.header-signout{
+  margin-left:.5rem;
+  white-space:nowrap;
+}
+@media (max-width: 640px){
+  .header-signout{margin-left:.35rem;}
+}
+
+/* Member guide clean layout */
+.dialog--member-guide .guide-shell{max-width:720px;}
+.dialog--member-guide .guide-top{padding-bottom:.25rem;}
+.dialog--member-guide .guide-top h2{margin:0;font-size:1.45rem;}
+.dialog--member-guide .guide-content{gap:.7rem;}
+.dialog--member-guide .guide-slide-card{min-height:200px;padding:1rem 1.1rem;box-shadow:none;background:transparent;border-color:var(--line,#d8e2d7);}
+.dialog--member-guide .guide-slide-card h3{margin-bottom:.5rem;font-size:1.2rem;}
+.dialog--member-guide .guide-slide-body{font-size:.96rem;color:var(--ink,#1f2933);}
+.dialog--member-guide .guide-slide-body p{margin-bottom:.55rem;line-height:1.55;}
+.dialog--member-guide .guide-list{gap:.4rem;line-height:1.5;}
+.dialog--member-guide .guide-preference{padding:.5rem 0 0;border-top:0;}
+.dialog--member-guide .guide-actions{border-top:1px solid var(--line,#d8e2d7);padding-top:.65rem;}
+.dialog--member-guide .guide-swipe-hint{display:none;}
+@media (max-width:640px){
+  .dialog--member-guide .guide-slide-card{min-height:240px;padding:.85rem;}
+  .dialog--member-guide .guide-top h2{font-size:1.25rem;}
+}

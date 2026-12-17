@@ -2454,6 +2454,18 @@
     });
 
     const topButton = document.getElementById('signin-top');
+    let headerSignout = document.getElementById('header-signout');
+    if (!headerSignout && signedIn) {
+      const headerCta = document.querySelector('.nav-cta, [data-auth-cta]');
+      if (headerCta && headerCta.parentElement) {
+        headerSignout = document.createElement('button');
+        headerSignout.className = 'button button--ghost button--small header-signout';
+        headerSignout.id = 'header-signout';
+        headerSignout.type = 'button';
+        headerSignout.textContent = 'Sign out';
+        headerCta.parentElement.appendChild(headerSignout);
+      }
+    }
     const form = document.getElementById('pledge-form');
     const signinTriggers = document.querySelectorAll('[data-signin-trigger]');
     const signedPanel = document.getElementById('pledge-already-signed');
@@ -2475,6 +2487,10 @@
     if (signedPanel) signedPanel.hidden = !signedIn;
     if (dashboardLink) dashboardLink.hidden = !signedIn;
     if (signoutButton) signoutButton.hidden = !signedIn;
+    if (headerSignout) {
+      headerSignout.hidden = !signedIn;
+      headerSignout.setAttribute('aria-label', `Sign out of ${state.pledge ? state.pledge.name : 'this browser'}`);
+    }
     if (alreadyName && signedIn) alreadyName.textContent = `Signed in as ${state.pledge.name}`;
   }
 
@@ -7728,56 +7744,42 @@
     }
     const slides = [
       {
-        eyebrow: 'The Commons',
-        title: 'Welcome to Unbought',
-        body: `<p class="dialog-lead">This is a plain guide to what you can do right now. Unbought is a no-hierarchy commons: people decide together, and no one is a boss over other members.</p>
-               <p>Swipe or use the arrows to move through each part of the guide.</p>`
+        eyebrow: 'Welcome',
+        title: 'A commons, not a marketplace',
+        body: `<p class="dialog-lead">Unbought is a free beta for mutual aid. There are no prices, payouts, bosses, or customer accounts here. Members decide together, and no one has authority over another member.</p>
+               <p>Use the arrows, dots, or swipe to move through this short guide.</p>`
       },
       {
-        eyebrow: 'Dashboard',
-        title: 'Navigate the Commons',
-        body: `<p>Use the Dashboard menu to move around.</p>
-               <ul class="guide-list">
-                 <li><strong>The Commons</strong> — your home base: shortcuts, your posts, and community chat.</li>
-                 <li><strong>Free Labor</strong> — offer skills and time.</li>
-                 <li><strong>Free Stuff</strong> — offer goods.</li>
-                 <li><strong>Groups</strong> — your local group, group chat, and group decisions.</li>
-                 <li><strong>Profile</strong> — what others can see.</li>
-                 <li><strong>Settings</strong> — your local account and sync choices.</li>
+        eyebrow: 'Getting around',
+        title: 'Find what you need',
+        body: `<ul class="guide-list">
+                 <li><strong>Dashboard:</strong> your home base for the commons, messages, groups, and settings.</li>
+                 <li><strong>Free Labor:</strong> offer or find shared skills and time.</li>
+                 <li><strong>Free Stuff:</strong> offer or request goods with no price tag.</li>
+                 <li><strong>Profile:</strong> see what others can see about you.</li>
+                 <li><strong>Settings:</strong> manage your local account and optional private sync.</li>
                </ul>`
       },
       {
-        eyebrow: 'Post',
-        title: 'Post labor and free stuff',
-        body: `<p>Sign in and accept the safety standards first. Then go to <a href="freelabor.html#post-trigger">Free Labor</a> to offer a skill or service, or <a href="freestuff.html#post-trigger">Free Stuff</a> to offer goods.</p>
-               <p><strong>Public:</strong> Free Labor and Free Stuff listings appear in the public directories. When sharing is connected, listing details can be seen by other members. Photos, messages, report text, and private details stay on this device.</p>
-               <p><strong>Unbought community:</strong> Use Dashboard → The Commons → Community chat to start a channel or thread for the wider Unbought community.</p>
-               <p><strong>Your group:</strong> Use the Group page for group chat and group decisions. Group posts stay in that group space.</p>`
+        eyebrow: 'Post & ask',
+        title: 'Share clearly and safely',
+        body: `<p>Accept the safety standards before posting. Then offer labor on Free Labor or goods on Free Stuff.</p>
+               <p>Listings are public to members. Photos, messages, report text, evidence, and private details stay on this device unless you choose optional private sync.</p>`
       },
       {
-        eyebrow: 'Care & safety',
-        title: 'Community guidelines and reporting',
-        body: `<p>Read the <a href="guidelines.html">Community Guidelines</a> before you post, request, or join a group. They cover consent, honest scope, safety, care, and how concerns are handled.</p>
-               <p>To report someone, use the report button on a post, message, or profile where it appears. Choose the reason, add plain details, and include evidence only if you have it.</p>
-               <p>Report text and evidence stay local in this beta. If private sync is on, only the reported member’s local ID and an open/settled status may be sent. If there is criminal danger, contact local emergency services first.</p>`
+        eyebrow: 'Guidelines',
+        title: 'Consent, honesty, and care',
+        body: `<p>Read the <a href="guidelines.html">Community Guidelines</a> before you post, request, or join a group. They cover consent, honest offers, safety, care, and how concerns are handled.</p>
+               <p>If something feels unsafe or unfair, use the report button on a post, message, or profile. Reports stay local in this beta. If there is danger right now, contact local emergency services first.</p>`
       },
       {
-        eyebrow: 'Shared duty',
-        title: 'Group admins',
-        body: `<p>Groups have no bosses. Admin duty is shared by workers. Admin seats last 7 days. One admin seat cycles out each day on a staggered schedule, and the rotation continues until every working member has served before repeating.</p>
-               <p>Before using admin tools, an admin must read the Unbought Community Guidelines and the group’s guidelines and accept. If they decline or miss the deadline, a backup is chosen.</p>
-               <p>Active admins can help keep the group organized and safe: update group guidelines, run guideline votes, manage group settings, add a standing admin, and handle group moderation tasks. Reports still need evidence and impartial review; an admin is not a judge.</p>`
-      },
-      {
-        eyebrow: 'Together',
-        title: 'Groups, alliances, and future building',
-        body: `<p>You can leave a group when another active admin is recorded, and you can join another group that has room. Group membership is local in this beta.</p>
-               <p>Alliances are voluntary links between groups. Groups decide whether to accept an alliance. Working members can vote on alliance terms and guidelines. Alliances help groups share skills, coordinate work, and support each other without creating a hierarchy.</p>
-               <p>Groups can use alliances to plan real work: food, repairs, care, teaching, building, tech, and other local industries. Housing and funding are not active in this beta; future plans belong on <a href="future.html">What’s to Come</a> and only move forward with clear consent, legal groundwork, and community decisions.</p>`
+        eyebrow: 'Groups',
+        title: 'Shared duty, no hierarchy',
+        body: `<p>Groups are local circles capped at 150 people. Admin duty is shared by workers for 7-day terms, with a staggered rotation so no one becomes a permanent boss.</p>
+               <p>Alliances let groups cooperate without creating a hierarchy. Housing, funding, and learning tracks are future plans only on <a href="future.html">What's to Come</a>.</p>`
       }
     ];
-
-    const dialog = document.createElement('dialog');
+const dialog = document.createElement('dialog');
     dialog.className = 'dialog dialog--wide dialog--member-guide';
     dialog.id = 'member-guide-dialog';
     dialog.setAttribute('aria-labelledby', 'member-guide-title');
@@ -14776,25 +14778,29 @@
       });
     }
 
-    if (signout) {
-      signout.addEventListener('click', async () => {
-        const hadPrivateSync = Boolean(state.cloud && state.cloud.enabled);
-        if (hadPrivateSync) {
-          const stopped = await disablePrivateSync(false);
-          if (!stopped.ok) showToast('Signed out locally, but private sync could not be stopped here.', true);
-        }
-        setSession(false);
-        renderAuthUi();
-        renderPledge();
-        renderSharedMemberViews();
-        renderVolunteerStatus();
-        renderDashboard();
-        announce(hadPrivateSync
-          ? 'You are signed out of this browser and private sync is off. Your cloud copy remains until you delete it in Settings.'
-          : 'You are signed out. Your membership details remain on this device.');
-        showToast(hadPrivateSync ? 'Signed out; private sync off.' : 'Signed out of this browser.', false);
-      });
-    }
+    const handleSignout = async () => {
+      const hadPrivateSync = Boolean(state.cloud && state.cloud.enabled);
+      if (hadPrivateSync) {
+        const stopped = await disablePrivateSync(false);
+        if (!stopped.ok) showToast('Signed out locally, but private sync could not be stopped here.', true);
+      }
+      setSession(false);
+      renderAuthUi();
+      renderPledge();
+      renderSharedMemberViews();
+      renderVolunteerStatus();
+      renderDashboard();
+      announce(hadPrivateSync
+        ? 'You are signed out of this browser and private sync is off. Your cloud copy remains until you delete it in Settings.'
+        : 'You are signed out. Your membership details remain on this device.');
+      showToast(hadPrivateSync ? 'Signed out; private sync off.' : 'Signed out of this browser.', false);
+    };
+    if (signout) signout.addEventListener('click', handleSignout);
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#header-signout')) return;
+      event.preventDefault();
+      void handleSignout();
+    });
   }
 
   /* ------------------------------------------------------------------------
