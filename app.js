@@ -7731,7 +7731,7 @@
         eyebrow: 'Welcome',
         title: 'A commons, not a marketplace',
         body: `<p class="dialog-lead">Unbought is a free beta for mutual aid. There are no prices, payouts, bosses, or customer accounts here. Members decide together, and no one has authority over another member.</p>
-               <p>Use the dots, the Back/Next buttons, or swipe to move through this short guide.</p>`
+               <p>Use the Back / Next arrows, the dots, or swipe to move through this short guide.</p>`
       },
       {
         eyebrow: 'Getting around',
@@ -7805,9 +7805,9 @@ const dialog = document.createElement('dialog');
             <button class="button button--ghost button--small" type="button" data-guide-snooze>Show this again in 3 days</button>
           </div>
           <div class="dialog-actions guide-actions">
-            <button class="button button--ghost" type="button" data-guide-prev aria-label="Previous guide slide">Back</button>
+            <button class="button button--ghost" type="button" data-guide-prev aria-label="Previous guide slide"><span aria-hidden="true">&#8592;</span> Back</button>
             <span class="guide-swipe-hint" aria-hidden="true">Swipe for more</span>
-            <button class="button button--primary" type="button" data-guide-next aria-label="Next guide slide">Next</button>
+            <button class="button button--primary" type="button" data-guide-next aria-label="Next guide slide">Next <span aria-hidden="true">&#8594;</span></button>
           </div>
         </div>
       </div>`;
